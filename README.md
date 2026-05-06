@@ -1,36 +1,196 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🎮 FindMate — Gaming Teammate Finder
 
-## Getting Started
+**FindMate** adalah platform web untuk membantu para gamer menemukan teman bermain (*teammate*) berdasarkan **game**, **rank**, **role**, dan **waktu bermain**. Dilengkapi dengan fitur chat real-time, sistem reputasi, dan panel administrasi.
 
-First, run the development server:
+---
+
+## 🛠️ Tech Stack
+
+| Kategori | Teknologi |
+|----------|-----------|
+| **Framework** | Next.js 16 (App Router, React Server Components) |
+| **Bahasa** | TypeScript |
+| **Styling** | Tailwind CSS v4 (Oxide Engine) |
+| **Komponen UI** | Shadcn/UI, Radix UI, Lucide Icons |
+| **Animasi** | Framer Motion |
+| **Database** | PostgreSQL (Prisma Accelerate) |
+| **ORM** | Prisma Client |
+| **Autentikasi** | NextAuth.js v5 (Auth.js) — Credentials + Google OAuth |
+| **Real-Time** | Pusher (WebSocket) |
+| **State Management** | Zustand (Client State), TanStack Query (Server State) |
+| **File Upload** | UploadThing |
+| **Email** | Nodemailer (Verifikasi Email) |
+| **Validasi** | Zod + React Hook Form |
+| **Chart** | Recharts |
+
+---
+
+## ✨ Fitur Utama
+
+### 👤 User
+- **Registrasi & Login** — Email/Password dengan verifikasi email, atau Google OAuth
+- **Profil Pengguna** — Foto profil, bio, preferensi game, status online
+- **Pencarian Teammate** — Filter berdasarkan game, rank, role, waktu bermain, dan rating
+- **Permintaan Pertemanan** — Kirim/terima/tolak permintaan
+- **Chat Privat** — Pesan real-time antar pengguna
+- **Chat Global** — Ruang obrolan publik untuk semua pengguna
+- **Review & Rating** — Beri ulasan dan rating setelah bermain bersama
+- **Laporan Pengguna** — Laporkan pelanggaran
+
+### 🛡️ Admin
+- **Dashboard Statistik** — Ringkasan data pengguna, game, dan laporan
+- **Manajemen Pengguna** — Ban/unban, lihat detail pengguna
+- **Manajemen Laporan** — Review, resolve, atau dismiss laporan
+- **Live Chat Support** — Inbox pesan dari pengguna
+- **Moderasi Chat Global** — Hapus pesan yang melanggar
+
+---
+
+## 📁 Struktur Proyek
+
+```
+findmate/
+├── app/                    # Next.js App Router
+│   ├── (admin)/            # Route group: Halaman admin
+│   ├── (auth)/             # Route group: Login & Register
+│   ├── (dashboard)/        # Route group: Halaman utama user
+│   │   ├── chat/           # Chat privat
+│   │   ├── dashboard/      # Dashboard user
+│   │   ├── find/           # Pencarian teammate
+│   │   ├── global-chat/    # Chat publik
+│   │   ├── notifications/  # Notifikasi
+│   │   └── profile/        # Profil pengguna
+│   ├── api/                # API Routes
+│   │   ├── admin/          # API admin (stats, users, reports, inbox)
+│   │   ├── auth/           # API autentikasi (register, verify)
+│   │   ├── chat/           # API pesan privat
+│   │   ├── friend/         # API permintaan pertemanan
+│   │   ├── games/          # API data game
+│   │   ├── global-chat/    # API chat global
+│   │   ├── reports/        # API laporan
+│   │   ├── reviews/        # API review
+│   │   └── users/          # API pengguna & preferensi
+│   └── setup-profile/      # Setup profil awal
+├── components/             # Komponen React
+│   ├── forms/              # Komponen form
+│   ├── ui/                 # Komponen Shadcn/UI
+│   └── ...                 # Komponen fitur (chat, report, review, dll.)
+├── hooks/                  # Custom React hooks
+├── lib/                    # Konfigurasi (auth, prisma, pusher, mail)
+├── prisma/                 # Schema database & seed data
+├── store/                  # Zustand stores (chat, filter, notification, presence)
+├── types/                  # TypeScript type definitions
+└── utils/                  # Utility functions
+```
+
+---
+
+## 🚀 Cara Menjalankan
+
+### Prasyarat
+- **Node.js** v18+
+- **PostgreSQL** (menggunakan Prisma Accelerate cloud)
+- Akun **Pusher** (untuk real-time chat)
+- Akun **UploadThing** (untuk upload gambar)
+- Akun **Google Cloud** (untuk OAuth — opsional)
+
+### 1. Clone & Install
+
+```bash
+git clone <repository-url>
+cd findmate
+npm install
+```
+
+### 2. Konfigurasi Environment
+
+Salin `.env.example` atau buat file `.env` dengan isi:
+
+```env
+# Database - PostgreSQL (Prisma Accelerate)
+DATABASE_URL="prisma+postgres://accelerate.prisma-data.net/?api_key=<your-api-key>"
+
+# NextAuth
+NEXTAUTH_URL="http://localhost:3000"
+NEXTAUTH_SECRET="<secret-minimal-32-karakter>"
+
+# Google OAuth (opsional)
+GOOGLE_CLIENT_ID="<google-client-id>"
+GOOGLE_CLIENT_SECRET="<google-client-secret>"
+
+# Pusher
+NEXT_PUBLIC_PUSHER_APP_KEY="<pusher-app-key>"
+NEXT_PUBLIC_PUSHER_CLUSTER="<pusher-cluster>"
+PUSHER_APP_ID="<pusher-app-id>"
+PUSHER_SECRET="<pusher-secret>"
+
+# UploadThing
+UPLOADTHING_TOKEN="<uploadthing-token>"
+
+# Email (Nodemailer)
+EMAIL_USER="<email>"
+EMAIL_PASS="<app-password>"
+```
+
+### 3. Setup Database
+
+Proyek ini menggunakan **Prisma Accelerate** (PostgreSQL cloud). Pastikan `DATABASE_URL` sudah dikonfigurasi dengan benar.
+
+```bash
+# Sinkronkan schema ke database
+npx prisma db push
+
+# Isi data awal (admin, games, roles, ranks)
+npx prisma db seed
+```
+
+### 4. Jalankan Aplikasi
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Buka [http://localhost:3000](http://localhost:3000) di browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+**Akun admin default:**
+- Email: `admin@findmate.com`
+- Password: `admin123`
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+---
 
-## Learn More
+## 📜 Scripts
 
-To learn more about Next.js, take a look at the following resources:
+| Perintah | Fungsi |
+|----------|--------|
+| `npm run dev` | Jalankan development server |
+| `npm run build` | Build production |
+| `npm run start` | Jalankan production server |
+| `npm run db:push` | Sinkronkan schema Prisma ke database |
+| `npm run db:seed` | Isi data awal ke database |
+| `npm run db:migrate` | Jalankan migrasi database |
+| `npm run db:studio` | Buka Prisma Studio (GUI database) |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 🗃️ Database
 
-## Deploy on Vercel
+Proyek ini menggunakan **PostgreSQL** (via Prisma Accelerate) dengan **Prisma ORM** sebagai query builder.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Model Utama
+- **User** — Data pengguna, profil, dan status
+- **Game** — Daftar game (Mobile Legends, Valorant, Dota 2, PUBG Mobile, Free Fire, Apex Legends)
+- **GameRole** — Role per game (Tank, Support, dll.)
+- **GameRank** — Rank per game (Gold, Diamond, dll.)
+- **UserGamePreference** — Preferensi game pengguna
+- **FriendRequest** — Permintaan pertemanan (self-referencing)
+- **Message** — Pesan privat antar pengguna
+- **GlobalMessage** — Pesan di chat publik
+- **Review** — Ulasan & rating antar pengguna
+- **Report** — Laporan pelanggaran
+- **AdminLog** — Log aktivitas admin
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---
+
+## 📄 Lisensi
+
+Proyek ini dibuat untuk keperluan **skripsi** dan bersifat akademis.
