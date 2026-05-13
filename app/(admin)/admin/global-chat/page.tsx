@@ -54,13 +54,13 @@ export default function AdminGlobalChatPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-3">
-        <Globe className="h-8 w-8 text-purple-500" />
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Global Chat Moderation</h1>
-          <p className="text-muted-foreground">Review and remove inappropriate messages.</p>
+      <div className="flex flex-wrap items-center gap-3">
+        <Globe className="h-7 w-7 md:h-8 md:w-8 text-purple-500" />
+        <div className="flex-1 min-w-0">
+          <h1 className="text-2xl md:text-3xl font-bold tracking-tight">Global Chat Moderation</h1>
+          <p className="text-sm md:text-base text-muted-foreground">Review and remove inappropriate messages.</p>
         </div>
-        <Badge variant="secondary" className="ml-auto">{messages.length} messages</Badge>
+        <Badge variant="secondary" className="shrink-0">{messages.length} messages</Badge>
       </div>
 
       <Card>
@@ -102,7 +102,7 @@ export default function AdminGlobalChatPage() {
                     <Button
                       size="icon"
                       variant="ghost"
-                      className="h-8 w-8 shrink-0 text-destructive opacity-0 group-hover:opacity-100 transition-opacity"
+                      className="h-8 w-8 shrink-0 text-destructive md:opacity-0 md:group-hover:opacity-100 transition-opacity"
                       disabled={deleteMutation.isPending}
                       onClick={() => deleteMutation.mutate(msg.id)}
                     >

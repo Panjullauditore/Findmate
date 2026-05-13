@@ -57,7 +57,7 @@ export default function AdminReportsPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold tracking-tight">Reports Dashboard</h1>
+        <h1 className="text-2xl md:text-3xl font-bold tracking-tight">Reports Dashboard</h1>
       </div>
 
       <div className="grid gap-4">
@@ -71,9 +71,9 @@ export default function AdminReportsPage() {
           reports.map((report) => (
             <Card key={report.id} className="overflow-hidden">
               <CardHeader className="bg-muted/30 pb-4">
-                <div className="flex items-start justify-between">
-                  <div>
-                    <CardTitle className="text-lg flex items-center gap-2">
+                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <CardTitle className="text-base md:text-lg flex items-center gap-2 flex-wrap">
                       Report against {report.reported.username}
                       {report.reported.isBanned && (
                         <Badge variant="destructive">BANNED</Badge>
@@ -85,13 +85,13 @@ export default function AdminReportsPage() {
                   </div>
                   <Badge 
                     variant={report.status === "PENDING" ? "default" : report.status === "RESOLVED" ? "secondary" : "outline"}
-                    className={report.status === "PENDING" ? "bg-amber-500" : ""}
+                    className={`shrink-0 ${report.status === "PENDING" ? "bg-amber-500" : ""}`}
                   >
                     {report.status}
                   </Badge>
                 </div>
               </CardHeader>
-              <CardContent className="p-6">
+              <CardContent className="p-4 md:p-6">
                 <div className="grid md:grid-cols-3 gap-6">
                   <div className="md:col-span-2 space-y-4">
                     <div>

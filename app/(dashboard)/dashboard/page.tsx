@@ -52,19 +52,19 @@ export default async function DashboardPage() {
       {/* Guest Banner */}
       {isGuest && (
         <Card className="bg-gradient-to-r from-primary/10 to-purple-500/10 border-primary/30">
-          <CardContent className="flex items-center justify-between p-6">
+          <CardContent className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 md:p-6">
             <div>
-              <h2 className="text-xl font-bold mb-1">You&apos;re browsing as a Guest</h2>
+              <h2 className="text-lg md:text-xl font-bold mb-1">You&apos;re browsing as a Guest</h2>
               <p className="text-sm text-muted-foreground">
                 Create an account or log in to find teammates, chat, and get reviewed.
               </p>
             </div>
-            <div className="flex gap-2">
-              <Link href="/login">
-                <Button><LogIn className="h-4 w-4 mr-2" /> Log In</Button>
+            <div className="flex gap-2 w-full sm:w-auto shrink-0">
+              <Link href="/login" className="flex-1 sm:flex-none">
+                <Button className="w-full sm:w-auto"><LogIn className="h-4 w-4 mr-2" /> Log In</Button>
               </Link>
-              <Link href="/register">
-                <Button variant="outline">Sign Up</Button>
+              <Link href="/register" className="flex-1 sm:flex-none">
+                <Button variant="outline" className="w-full sm:w-auto">Sign Up</Button>
               </Link>
             </div>
           </CardContent>

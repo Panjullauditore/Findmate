@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Send, User as UserIcon, MessageSquare, Smile, Trash2, Paperclip } from "lucide-react";
+import { Send, User as UserIcon, MessageSquare, Smile, Trash2, Paperclip, ArrowLeft } from "lucide-react";
 import EmojiPicker from "emoji-picker-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { toast } from "sonner";
@@ -44,6 +44,7 @@ function AdminInboxContent() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState("");
   const [isUploading, setIsUploading] = useState(false);
+  const [showChatOnMobile, setShowChatOnMobile] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const onlineUsers = usePresenceStore((s) => s.onlineUsers);
@@ -97,6 +98,7 @@ function AdminInboxContent() {
       const targetUser = displayUsers.find(u => u.id === userIdQuery);
       if (targetUser && !selectedUser) {
         setSelectedUser(targetUser);
+        setShowChatOnMobile(true);
       }
     }
   }, [userIdQuery, displayUsers, selectedUser]);
@@ -232,10 +234,20 @@ function AdminInboxContent() {
     }
   };
 
+  const handleSelectUser = (user: User) => {
+    setSelectedUser(user);
+    setShowChatOnMobile(true);
+    markAsRead(user.id);
+  };
+
+  const handleBackToList = () => {
+    setShowChatOnMobile(false);
+  };
+
   return (
-    <div className="flex h-[calc(100vh-8rem)] gap-4 w-full max-w-6xl mx-auto">
-      {/* Users List */}
-      <Card className="w-1/3 flex flex-col min-w-[250px] shadow-sm overflow-hidden">
+    <div className="flex h-[calc(100vh-8rem)] md:h-[calc(100vh-8rem)] gap-0 md:gap-4 w-full max-w-6xl mx-auto">
+      {/* Users List — hidden on mobile when chat is shown */}
+      <Card className={`${showChatOnMobile ? 'hidden md:flex' : 'flex'} w-full md:w-1/3 flex-col md:min-w-[220px] shadow-sm overflow-hidden`}>
         <CardHeader className="py-4 border-b shrink-0 bg-muted/10">
           <CardTitle className="text-lg flex items-center gap-2">
             <MessageSquare className="h-5 w-5 text-primary" />
@@ -256,10 +268,7 @@ function AdminInboxContent() {
                     className={`flex items-center gap-3 p-3 text-left transition-colors hover:bg-muted/50 border-b border-border/50 ${
                       selectedUser?.id === user.id ? "bg-muted" : ""
                     }`}
-                    onClick={() => {
-                      setSelectedUser(user);
-                      markAsRead(user.id);
-                    }}
+                    onClick={() => handleSelectUser(user)}
                   >
                     <div className="relative">
                       <Avatar className="h-10 w-10">
@@ -282,26 +291,35 @@ function AdminInboxContent() {
         </CardContent>
       </Card>
 
-      {/* Chat Area */}
-      <Card className="flex-1 flex flex-col shadow-sm overflow-hidden">
+      {/* Chat Area — hidden on mobile when user list is shown */}
+      <Card className={`${showChatOnMobile ? 'flex' : 'hidden md:flex'} flex-1 flex-col shadow-sm overflow-hidden`}>
         {selectedUser ? (
           <>
-            <CardHeader className="py-4 border-b flex flex-row items-center gap-3 shrink-0 bg-muted/5">
-              <Avatar className="h-10 w-10">
+            <CardHeader className="py-3 md:py-4 border-b flex flex-row items-center gap-3 shrink-0 bg-muted/5">
+              {/* Back button for mobile */}
+              <Button
+                variant="ghost"
+                size="icon"
+                className="md:hidden h-8 w-8 shrink-0"
+                onClick={handleBackToList}
+              >
+                <ArrowLeft className="h-5 w-5" />
+              </Button>
+              <Avatar className="h-8 w-8 md:h-10 md:w-10">
                 <AvatarImage src={selectedUser.image || ""} />
                 <AvatarFallback><UserIcon className="h-5 w-5" /></AvatarFallback>
               </Avatar>
-              <div className="flex flex-col">
-                <CardTitle className="text-lg">{selectedUser.username}</CardTitle>
+              <div className="flex flex-col min-w-0">
+                <CardTitle className="text-base md:text-lg truncate">{selectedUser.username}</CardTitle>
                 <span className="text-xs text-muted-foreground">
                   {onlineUsers.has(selectedUser.id) ? "Online" : "Offline"}
                 </span>
               </div>
             </CardHeader>
-            <CardContent className="flex-1 p-4 flex flex-col overflow-hidden min-h-0">
+            <CardContent className="flex-1 p-3 md:p-4 flex flex-col overflow-hidden min-h-0">
               <div 
                 ref={scrollRef} 
-                className="flex-1 overflow-y-auto space-y-4 pr-4 pb-4"
+                className="flex-1 overflow-y-auto space-y-4 pr-2 md:pr-4 pb-4"
               >
                 {messages.length === 0 ? (
                   <div className="flex h-full items-center justify-center text-muted-foreground text-sm">
@@ -326,7 +344,7 @@ function AdminInboxContent() {
                           </div>
                         )}
                         <div
-                          className={`flex items-center gap-2 group max-w-[70%] ${
+                          className={`flex items-center gap-2 group max-w-[85%] md:max-w-[70%] ${
                             isMine ? "ml-auto flex-row-reverse" : "mr-auto flex-row"
                           }`}
                         >
@@ -334,7 +352,7 @@ function AdminInboxContent() {
                             <Button 
                               variant="ghost" 
                               size="icon" 
-                              className="h-6 w-6 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity" 
+                              className="h-6 w-6 shrink-0 md:opacity-0 md:group-hover:opacity-100 transition-opacity" 
                               onClick={() => handleDelete(msg.id)}
                             >
                               <Trash2 className="h-3.5 w-3.5 text-destructive" />
@@ -342,7 +360,7 @@ function AdminInboxContent() {
                           )}
                           <div className={`flex flex-col ${isMine ? "items-end" : "items-start"}`}>
                             <div
-                              className={`px-4 py-2 rounded-2xl ${
+                              className={`px-3 md:px-4 py-2 rounded-2xl ${
                                 msg.isDeleted
                                   ? "bg-muted/50 text-muted-foreground italic"
                                   : isMine
@@ -354,11 +372,11 @@ function AdminInboxContent() {
                                 <img 
                                   src={msg.content.slice(9, -1)} 
                                   alt="Uploaded Image" 
-                                  className="max-w-[200px] sm:max-w-[300px] rounded-lg cursor-pointer hover:opacity-90 transition-opacity border bg-background" 
+                                  className="max-w-[180px] sm:max-w-[250px] md:max-w-[300px] rounded-lg cursor-pointer hover:opacity-90 transition-opacity border bg-background" 
                                   onClick={() => window.open(msg.content.slice(9, -1), '_blank')} 
                                 />
                               ) : (
-                                <p className="text-sm">{msg.content}</p>
+                                <p className="text-sm break-words">{msg.content}</p>
                               )}
                             </div>
                             <span className="text-[10px] text-muted-foreground mt-1 px-1">
@@ -372,7 +390,6 @@ function AdminInboxContent() {
                 )}
               </div>
               <form onSubmit={handleSendMessage} className="mt-auto flex gap-2 pt-2 shrink-0 border-t mt-2">
-                {/* Admin does not upload images in bug reports for now, but we keep the option open if needed */}
                 <Popover>
                   <PopoverTrigger render={
                     <Button variant="outline" size="icon" className="rounded-full shrink-0 h-10 w-10">

@@ -1,0 +1,222 @@
+Table Account {
+  id varchar [pk]
+  userId varchar
+  type varchar
+  provider varchar
+  providerAccountId varchar
+  refresh_token text
+  access_token text
+  expires_at int
+  token_type varchar
+  scope varchar
+  id_token text
+  session_state varchar
+
+  indexes {
+    (provider, providerAccountId) [unique]
+  }
+}
+
+Table Session {
+  id varchar [pk]
+  sessionToken varchar [unique]
+  userId varchar
+  expires datetime
+}
+
+Table User {
+  id varchar [pk]
+  name varchar
+  email varchar [unique]
+  emailVerified datetime
+  image varchar
+  username varchar [unique]
+  lastUsernameChangeAt datetime
+  password varchar
+  fullName varchar
+  bio text
+  role UserRole [default: 'USER']
+  isBanned boolean [default: false]
+  totalRating float [default: 0]
+  totalMatches int [default: 0]
+  isOnline boolean [default: false]
+  lastSeen datetime [default: `now()`]
+  createdAt datetime [default: `now()`]
+  updatedAt datetime
+}
+
+Table VerificationToken {
+  identifier varchar
+  token varchar [unique]
+  expires datetime
+
+  indexes {
+    (identifier, token) [unique]
+  }
+}
+
+Table Game {
+  id varchar [pk]
+  name varchar [unique]
+  slug varchar [unique]
+  icon varchar
+  description text
+  maxTeamSize int [default: 5]
+  isActive boolean [default: true]
+  createdAt datetime [default: `now()`]
+  updatedAt datetime
+}
+
+Table GameRole {
+  id varchar [pk]
+  gameId varchar
+  name varchar
+  icon varchar
+
+  indexes {
+    (gameId, name) [unique]
+  }
+}
+
+Table GameRank {
+  id varchar [pk]
+  gameId varchar
+  name varchar
+  tierLevel int
+  icon varchar
+
+  indexes {
+    (gameId, name) [unique]
+  }
+}
+
+Table UserGamePreference {
+  id varchar [pk]
+  userId varchar
+  gameId varchar
+  rankId varchar
+  playTime json
+  isMainGame boolean [default: false]
+
+  indexes {
+    (userId, gameId) [unique]
+  }
+}
+
+Table UserGameRole {
+  preferenceId varchar
+  roleId varchar
+
+  indexes {
+    (preferenceId, roleId) [pk]
+  }
+}
+
+Table FriendRequest {
+  id varchar [pk]
+  senderId varchar
+  receiverId varchar
+  status FriendRequestStatus [default: 'PENDING']
+  message text
+  createdAt datetime [default: `now()`]
+  updatedAt datetime
+
+  indexes {
+    (senderId, receiverId) [unique]
+  }
+}
+
+Table Message {
+  id varchar [pk]
+  senderId varchar
+  receiverId varchar
+  content text
+  isRead boolean [default: false]
+  isDeleted boolean [default: false]
+  createdAt datetime [default: `now()`]
+}
+
+Table Review {
+  id varchar [pk]
+  reviewerId varchar
+  reviewedId varchar
+  gameId varchar
+  rating int [default: 5]
+  comment text
+  createdAt datetime [default: `now()`]
+
+  indexes {
+    (reviewerId, reviewedId, gameId) [unique]
+  }
+}
+
+Table Report {
+  id varchar [pk]
+  reporterId varchar
+  reportedId varchar
+  reason varchar
+  description text
+  status ReportStatus [default: 'PENDING']
+  handledById varchar
+  createdAt datetime [default: `now()`]
+  updatedAt datetime
+}
+
+Table AdminLog {
+  id varchar [pk]
+  adminId varchar
+  action varchar
+  targetType varchar
+  targetId varchar
+  details json
+  ipAddress varchar
+  createdAt datetime [default: `now()`]
+}
+
+Table GlobalMessage {
+  id varchar [pk]
+  userId varchar
+  content text
+  isDeleted boolean [default: false]
+  createdAt datetime [default: `now()`]
+}
+
+Enum UserRole {
+  USER
+  ADMIN
+}
+
+Enum FriendRequestStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+Enum ReportStatus {
+  PENDING
+  REVIEWED
+  RESOLVED
+  DISMISSED
+}
+
+Ref: Account.userId > User.id
+Ref: Session.userId > User.id
+Ref: GameRole.gameId > Game.id
+Ref: GameRank.gameId > Game.id
+Ref: UserGamePreference.userId > User.id
+Ref: UserGamePreference.gameId > Game.id
+Ref: UserGamePreference.rankId > GameRank.id
+Ref: UserGameRole.preferenceId > UserGamePreference.id
+Ref: UserGameRole.roleId > GameRole.id
+Ref: FriendRequest.senderId > User.id
+Ref: FriendRequest.receiverId > User.id
+Ref: Message.senderId > User.id
+Ref: Message.receiverId > User.id
+Ref: Review.reviewerId > User.id
+Ref: Review.reviewedId > User.id
+Ref: Review.gameId > Game.id
+Ref: Report.reporterId > User.id
+Ref: Report.reportedId > User.id
+Ref: Report.handledById > User.id
+Ref: AdminLog.adminId > User.id
+Ref: GlobalMessage.userId > User.id

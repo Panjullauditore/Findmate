@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Send, User as UserIcon, MessageSquare, Smile, Trash2, Paperclip } from "lucide-react";
+import { Send, User as UserIcon, MessageSquare, Smile, Trash2, Paperclip, ArrowLeft } from "lucide-react";
 import { ReviewModal } from "@/components/review-modal";
 import { ReportModal } from "@/components/report-modal";
 import EmojiPicker from "emoji-picker-react";
@@ -48,6 +48,7 @@ function ChatContent() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState("");
   const [isUploading, setIsUploading] = useState(false);
+  const [showChatOnMobile, setShowChatOnMobile] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const resetChat = useChatStore((s) => s.reset);
@@ -93,6 +94,7 @@ function ChatContent() {
       const targetUser = displayFriends.find(f => f.id === userIdQuery);
       if (targetUser && !selectedUser) {
         setSelectedUser(targetUser);
+        setShowChatOnMobile(true);
       }
     }
   }, [userIdQuery, displayFriends, selectedUser]);
@@ -231,10 +233,19 @@ function ChatContent() {
     }
   };
 
+  const handleSelectUser = (user: User) => {
+    setSelectedUser(user);
+    setShowChatOnMobile(true);
+  };
+
+  const handleBackToList = () => {
+    setShowChatOnMobile(false);
+  };
+
   return (
-    <div className="flex h-[calc(100vh-10rem)] min-h-[500px] gap-4 max-w-6xl mx-auto">
-      {/* Friends List */}
-      <Card className="w-1/3 flex flex-col min-w-[250px] shadow-sm overflow-hidden">
+    <div className="flex h-[calc(100vh-10rem)] md:h-[calc(100vh-10rem)] min-h-[400px] gap-0 md:gap-4 max-w-6xl mx-auto">
+      {/* Friends List — hidden on mobile when chat is shown */}
+      <Card className={`${showChatOnMobile ? 'hidden md:flex' : 'flex'} w-full md:w-1/3 flex-col md:min-w-[220px] shadow-sm overflow-hidden`}>
         <CardHeader className="py-4 border-b shrink-0">
           <CardTitle className="text-lg">Messages</CardTitle>
         </CardHeader>
@@ -246,13 +257,13 @@ function ChatContent() {
               <div className="p-4 text-center text-muted-foreground text-sm">No friends yet. Add players from the Find page!</div>
             ) : (
               <div className="flex flex-col">
-                {friends.map((friend) => (
+                {displayFriends.map((friend) => (
                   <button
                     key={friend.id}
                     className={`flex items-center gap-3 p-3 text-left transition-colors hover:bg-muted/50 ${
                       selectedUser?.id === friend.id ? "bg-muted" : ""
                     }`}
-                    onClick={() => setSelectedUser(friend)}
+                    onClick={() => handleSelectUser(friend)}
                   >
                     <div className="relative">
                       <Avatar className="h-10 w-10">
@@ -274,22 +285,31 @@ function ChatContent() {
         </CardContent>
       </Card>
 
-      {/* Chat Area */}
-      <Card className="flex-1 flex flex-col shadow-sm overflow-hidden">
+      {/* Chat Area — hidden on mobile when friends list is shown */}
+      <Card className={`${showChatOnMobile ? 'flex' : 'hidden md:flex'} flex-1 flex-col shadow-sm overflow-hidden`}>
         {selectedUser ? (
           <>
-            <CardHeader className="py-4 border-b flex flex-row items-center gap-3 shrink-0">
-              <Avatar className="h-10 w-10">
+            <CardHeader className="py-3 md:py-4 border-b flex flex-row items-center gap-3 shrink-0">
+              {/* Back button for mobile */}
+              <Button
+                variant="ghost"
+                size="icon"
+                className="md:hidden h-8 w-8 shrink-0"
+                onClick={handleBackToList}
+              >
+                <ArrowLeft className="h-5 w-5" />
+              </Button>
+              <Avatar className="h-8 w-8 md:h-10 md:w-10">
                 <AvatarImage src={selectedUser.image || ""} />
                 <AvatarFallback><UserIcon className="h-5 w-5" /></AvatarFallback>
               </Avatar>
-              <div className="flex flex-col">
-                <CardTitle className="text-lg">{selectedUser.username}</CardTitle>
+              <div className="flex flex-col min-w-0">
+                <CardTitle className="text-base md:text-lg truncate">{selectedUser.username}</CardTitle>
                 <span className="text-xs text-muted-foreground">
                   {onlineUsers.has(selectedUser.id) ? "Online" : "Offline"}
                 </span>
               </div>
-              <div className="ml-auto flex items-center gap-2">
+              <div className="ml-auto flex items-center gap-1 md:gap-2 shrink-0">
                 {selectedUser.role !== "ADMIN" && (
                   <>
                     <ReportModal reportedId={selectedUser.id} reportedName={selectedUser.username} />
@@ -298,10 +318,10 @@ function ChatContent() {
                 )}
               </div>
             </CardHeader>
-            <CardContent className="flex-1 p-4 flex flex-col overflow-hidden min-h-0">
+            <CardContent className="flex-1 p-3 md:p-4 flex flex-col overflow-hidden min-h-0">
               <div 
                 ref={scrollRef} 
-                className="flex-1 overflow-y-auto space-y-4 pr-4 pb-4"
+                className="flex-1 overflow-y-auto space-y-4 pr-2 md:pr-4 pb-4"
               >
                 {messages.length === 0 ? (
                   <div className="flex h-full items-center justify-center text-muted-foreground text-sm">
@@ -326,7 +346,7 @@ function ChatContent() {
                           </div>
                         )}
                         <div
-                          className={`flex items-center gap-2 group max-w-[70%] ${
+                          className={`flex items-center gap-2 group max-w-[85%] md:max-w-[70%] ${
                             isMine ? "ml-auto flex-row-reverse" : "mr-auto flex-row"
                           }`}
                         >
@@ -334,7 +354,7 @@ function ChatContent() {
                             <Button 
                               variant="ghost" 
                               size="icon" 
-                              className="h-6 w-6 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity" 
+                              className="h-6 w-6 shrink-0 md:opacity-0 md:group-hover:opacity-100 transition-opacity" 
                               onClick={() => handleDelete(msg.id)}
                             >
                               <Trash2 className="h-3.5 w-3.5 text-destructive" />
@@ -342,7 +362,7 @@ function ChatContent() {
                           )}
                           <div className={`flex flex-col ${isMine ? "items-end" : "items-start"}`}>
                             <div
-                              className={`px-4 py-2 rounded-2xl ${
+                              className={`px-3 md:px-4 py-2 rounded-2xl ${
                                 msg.isDeleted
                                   ? "bg-muted/50 text-muted-foreground italic"
                                   : isMine
@@ -354,11 +374,11 @@ function ChatContent() {
                                 <img 
                                   src={msg.content.slice(9, -1)} 
                                   alt="Uploaded Image" 
-                                  className="max-w-[200px] sm:max-w-[300px] rounded-lg cursor-pointer hover:opacity-90 transition-opacity border bg-background" 
+                                  className="max-w-[180px] sm:max-w-[250px] md:max-w-[300px] rounded-lg cursor-pointer hover:opacity-90 transition-opacity border bg-background" 
                                   onClick={() => window.open(msg.content.slice(9, -1), '_blank')} 
                                 />
                               ) : (
-                                <p className="text-sm">{msg.content}</p>
+                                <p className="text-sm break-words">{msg.content}</p>
                               )}
                             </div>
                             <span className="text-[10px] text-muted-foreground mt-1 px-1">

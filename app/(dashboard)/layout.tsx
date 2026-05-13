@@ -152,6 +152,7 @@ export default async function DashboardLayout({
               isGuest={isGuest}
               username={session?.user?.username || undefined}
               email={session?.user?.email || undefined}
+              adminId={adminId}
             />
           </div>
           <Link className="flex items-center gap-2 absolute left-1/2 -translate-x-1/2" href="/dashboard">

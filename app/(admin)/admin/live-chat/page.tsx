@@ -151,14 +151,14 @@ export default function AdminLiveGlobalChatPage() {
   }, [messages]);
 
   return (
-    <div className="max-w-6xl mx-auto h-[calc(100vh-8rem)] flex flex-col">
-      <div className="flex items-center gap-3 mb-4">
-        <Globe className="h-8 w-8 text-purple-500" />
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Global Chat</h1>
-          <p className="text-muted-foreground">Chat with the entire FindMate community in real-time.</p>
+    <div className="max-w-6xl mx-auto h-[calc(100vh-12rem)] md:h-[calc(100vh-8rem)] flex flex-col">
+      <div className="flex flex-wrap items-center gap-3 mb-4">
+        <Globe className="h-7 w-7 md:h-8 md:w-8 text-purple-500" />
+        <div className="flex-1 min-w-0">
+          <h1 className="text-2xl md:text-3xl font-bold tracking-tight">Global Chat</h1>
+          <p className="text-sm md:text-base text-muted-foreground">Chat with the entire FindMate community in real-time.</p>
         </div>
-        <Badge variant="secondary" className="ml-auto">
+        <Badge variant="secondary" className="shrink-0">
           {messages.length} messages
         </Badge>
       </div>
@@ -173,7 +173,7 @@ export default function AdminLiveGlobalChatPage() {
         <CardContent className="flex-1 p-0 flex flex-col min-h-0 relative">
           {latestSystemBroadcast && (
             <div 
-              className="absolute top-0 left-0 right-0 z-10 w-full bg-gradient-to-b from-amber-950/95 to-amber-900/95 shadow-[0_10px_30px_rgba(245,158,11,0.15)] border-b border-amber-500/30 backdrop-blur-md px-6 py-5 flex flex-col items-center justify-center text-center" 
+              className="absolute top-0 left-0 right-0 z-10 w-full bg-gradient-to-b from-amber-950/95 to-amber-900/95 shadow-[0_10px_30px_rgba(245,158,11,0.15)] border-b border-amber-500/30 backdrop-blur-md px-4 md:px-6 py-4 md:py-5 flex flex-col items-center justify-center text-center" 
             >
               {session?.user?.role === "ADMIN" && (
                 <Button 
@@ -191,7 +191,7 @@ export default function AdminLiveGlobalChatPage() {
                 <span className="font-black text-amber-400 tracking-[0.2em] uppercase text-sm drop-shadow-md">Pinned System Broadcast</span>
                 <Megaphone className="h-5 w-5 text-amber-400 animate-pulse" />
               </div>
-              <p className="text-white font-bold text-xl md:text-2xl drop-shadow-sm max-w-4xl px-8 line-clamp-2 leading-snug">
+              <p className="text-white font-bold text-lg md:text-xl lg:text-2xl drop-shadow-sm max-w-4xl px-4 md:px-8 line-clamp-2 leading-snug">
                 {latestSystemBroadcast.content.replace("@@SYSTEM@@", "")}
               </p>
               <div className="text-[10px] text-amber-400/60 font-semibold uppercase tracking-wider mt-3 flex items-center gap-1.5">
@@ -277,7 +277,7 @@ export default function AdminLiveGlobalChatPage() {
                             <Button 
                               variant="ghost" 
                               size="icon" 
-                              className="h-6 w-6 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity" 
+                              className="h-6 w-6 shrink-0 md:opacity-0 md:group-hover:opacity-100 transition-opacity" 
                               onClick={() => handleDelete(msg.id)}
                             >
                               <Trash2 className="h-3.5 w-3.5 text-destructive" />

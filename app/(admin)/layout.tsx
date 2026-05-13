@@ -1,10 +1,11 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import Link from "next/link";
-import { Gamepad2, Users, LayoutDashboard, ShieldAlert, Globe, MessageSquare } from "lucide-react";
+import { Gamepad2, Users, LayoutDashboard, ShieldAlert, Globe, MessageSquare, Menu } from "lucide-react";
 import { LogoutButton } from "@/components/logout-button";
 import { AdminReportNav } from "@/components/admin-report-nav";
 import { AdminInboxNav } from "@/components/admin-inbox-nav";
+import { AdminMobileNav } from "@/components/admin-mobile-nav";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const session = await auth();
@@ -15,7 +16,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   return (
     <div className="flex h-screen bg-muted/10">
-      <aside className="w-64 bg-background border-r flex flex-col">
+      {/* Desktop Sidebar — hidden on mobile */}
+      <aside className="hidden md:flex w-64 bg-background border-r flex-col shrink-0">
         <div className="h-16 flex items-center px-6 border-b">
           <Link className="flex items-center gap-2" href="/admin">
             <Gamepad2 className="h-6 w-6 text-destructive" />
@@ -24,7 +26,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             </span>
           </Link>
         </div>
-        <nav className="flex-1 py-4 px-3 space-y-1">
+        <nav className="flex-1 py-4 px-3 space-y-1 overflow-y-auto">
           <Link href="/admin" className="flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md hover:bg-muted text-foreground">
             <LayoutDashboard className="h-5 w-5 opacity-70" /> Dashboard
           </Link>
@@ -47,7 +49,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         </nav>
         <div className="p-4 border-t space-y-2">
           <div className="flex items-center gap-3 px-3 py-2">
-            <div className="h-10 w-10 rounded-full bg-destructive/20 flex items-center justify-center font-bold text-destructive">
+            <div className="h-10 w-10 rounded-full bg-destructive/20 flex items-center justify-center font-bold text-destructive shrink-0">
               {session.user?.username?.charAt(0).toUpperCase() || "A"}
             </div>
             <div className="flex-1 overflow-hidden">
@@ -58,9 +60,30 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <LogoutButton />
         </div>
       </aside>
-      <main className="flex-1 overflow-y-auto p-8">
-        {children}
-      </main>
+
+      {/* Main content area */}
+      <div className="flex-1 flex flex-col overflow-hidden">
+        {/* Mobile Header */}
+        <header className="md:hidden h-16 border-b flex items-center px-4 bg-background z-10 w-full relative">
+          <div className="flex-1">
+            <AdminMobileNav
+              username={session.user?.username || "Admin"}
+              email={session.user?.email || ""}
+            />
+          </div>
+          <Link className="flex items-center gap-2 absolute left-1/2 -translate-x-1/2" href="/admin">
+            <Gamepad2 className="h-6 w-6 text-destructive" />
+            <span className="font-bold text-lg tracking-tight text-destructive">
+              Admin
+            </span>
+          </Link>
+          <div className="flex-1" />
+        </header>
+
+        <main className="flex-1 overflow-y-auto p-4 md:p-8">
+          {children}
+        </main>
+      </div>
     </div>
   );
 }

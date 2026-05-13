@@ -7,26 +7,26 @@ export default function Home() {
   return (
     <div className="flex flex-col min-h-screen">
       {/* Navbar */}
-      <header className="px-6 lg:px-14 h-20 flex items-center border-b sticky top-0 bg-background/80 backdrop-blur-md z-50">
+      <header className="px-4 sm:px-6 lg:px-14 h-16 sm:h-20 flex items-center border-b sticky top-0 bg-background/80 backdrop-blur-md z-50">
         <Link className="flex items-center justify-center" href="#">
-          <Gamepad2 className="h-8 w-8 text-primary" />
-          <span className="ml-2 text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-purple-500">
+          <Gamepad2 className="h-7 w-7 sm:h-8 sm:w-8 text-primary" />
+          <span className="ml-2 text-xl sm:text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-purple-500">
             FindMate
           </span>
         </Link>
-        <nav className="ml-auto flex gap-4 sm:gap-6 items-center">
-          <Link className="text-sm font-medium hover:text-primary transition-colors" href="#features">
+        <nav className="ml-auto flex gap-2 sm:gap-4 md:gap-6 items-center">
+          <Link className="hidden sm:inline text-sm font-medium hover:text-primary transition-colors" href="#features">
             Features
           </Link>
-          <Link className="text-sm font-medium hover:text-primary transition-colors" href="#games">
+          <Link className="hidden sm:inline text-sm font-medium hover:text-primary transition-colors" href="#games">
             Games
           </Link>
-          <div className="hidden sm:flex items-center gap-4 ml-4">
+          <div className="flex items-center gap-2 sm:gap-4 sm:ml-4">
             <Link href="/login">
-              <Button variant="ghost">Log in</Button>
+              <Button variant="ghost" size="sm" className="sm:size-default">Log in</Button>
             </Link>
             <Link href="/register">
-              <Button>Sign Up</Button>
+              <Button size="sm" className="sm:size-default">Sign Up</Button>
             </Link>
           </div>
         </nav>

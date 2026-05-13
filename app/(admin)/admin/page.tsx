@@ -47,13 +47,13 @@ export default function AdminDashboardPage() {
   ] : [];
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 md:space-y-8">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">System Overview</h1>
-        <p className="text-muted-foreground">Monitor platform statistics and recent administrative actions.</p>
+        <h1 className="text-2xl md:text-3xl font-bold tracking-tight">System Overview</h1>
+        <p className="text-sm md:text-base text-muted-foreground">Monitor platform statistics and recent administrative actions.</p>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-6">
+      <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-6">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Users</CardTitle>
@@ -110,7 +110,7 @@ export default function AdminDashboardPage() {
         </Card>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-4 grid-cols-1 lg:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 border-b pb-4">
@@ -118,7 +118,7 @@ export default function AdminDashboardPage() {
               Platform Overview
             </CardTitle>
           </CardHeader>
-          <CardContent className="h-[400px] pt-4">
+          <CardContent className="h-[280px] md:h-[400px] pt-4">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={chartData}>
                 <XAxis dataKey="name" stroke="#888888" fontSize={12} tickLine={false} axisLine={false} />
@@ -141,19 +141,19 @@ export default function AdminDashboardPage() {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <ScrollArea className="h-[400px]">
+          <ScrollArea className="h-[300px] md:h-[400px]">
             {adminData?.logs && adminData.logs.length > 0 ? (
               <div className="space-y-4">
                 {adminData.logs.map((log) => (
-                  <div key={log.id} className="flex items-center justify-between border-b pb-2">
-                    <div>
-                      <p className="text-sm font-medium">
+                  <div key={log.id} className="flex flex-col sm:flex-row sm:items-center justify-between border-b pb-2 gap-1">
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium break-words">
                         <span className="font-bold text-primary">{log.admin.username}</span> performed{" "}
                         <span className="uppercase text-xs bg-muted px-2 py-1 rounded">{log.action}</span>{" "}
                         on {log.targetType}
                       </p>
                     </div>
-                    <div className="text-xs text-muted-foreground">
+                    <div className="text-xs text-muted-foreground shrink-0">
                       {new Date(log.createdAt).toLocaleString()}
                     </div>
                   </div>
