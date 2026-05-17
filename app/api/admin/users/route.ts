@@ -67,3 +67,53 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ success: false, message: "Internal server error" }, { status: 500 });
   }
 }
+
+// DELETE: Permanently delete a user (admin only)
+export async function DELETE(req: Request) {
+  try {
+    const session = await auth();
+    if (!session || session.user.role !== "ADMIN") {
+      return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 403 });
+    }
+
+    const { userId } = await req.json();
+
+    if (!userId) {
+      return NextResponse.json({ success: false, message: "userId is required" }, { status: 400 });
+    }
+
+    // Prevent admin from deleting themselves
+    if (userId === session.user.id) {
+      return NextResponse.json({ success: false, message: "You cannot delete your own account" }, { status: 400 });
+    }
+
+    const user = await prisma.user.findUnique({ where: { id: userId }, select: { username: true, role: true } });
+    if (!user) {
+      return NextResponse.json({ success: false, message: "User not found" }, { status: 404 });
+    }
+
+    // Prevent deleting other admins
+    if (user.role === "ADMIN") {
+      return NextResponse.json({ success: false, message: "Cannot delete an admin account" }, { status: 403 });
+    }
+
+    // Delete user (cascade will handle related data)
+    await prisma.user.delete({ where: { id: userId } });
+
+    // Log admin action
+    await prisma.adminLog.create({
+      data: {
+        adminId: session.user.id as string,
+        action: "DELETE_USER",
+        targetType: "User",
+        targetId: userId,
+        details: { username: user.username },
+      },
+    });
+
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    console.error("Admin delete user error:", error);
+    return NextResponse.json({ success: false, message: "Internal server error" }, { status: 500 });
+  }
+}

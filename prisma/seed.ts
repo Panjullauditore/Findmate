@@ -15,8 +15,8 @@ async function main() {
     },
     create: {
       email: 'admin@findmate.com',
-      username: 'admin',
-      fullName: 'System Administrator',
+      username: 'Rezz[ADMIN]',
+      fullName: 'Rezz[ADMIN]',
       password: adminPassword,
       role: 'ADMIN',
       emailVerified: new Date(),

@@ -128,3 +128,31 @@
     @apply font-sans;
   }
 }
+
+@keyframes darkMatterFloat {
+  0% { transform: translateY(0) scale(1); opacity: 0; }
+  25% { transform: translateY(-5px) translateX(2px) scale(1.2); opacity: 1; }
+  50% { transform: translateY(-10px) translateX(-2px) scale(0.8); opacity: 0.5; }
+  75% { transform: translateY(-15px) translateX(3px) scale(1.1); opacity: 0.8; }
+  100% { transform: translateY(-20px) scale(0); opacity: 0; }
+}
+
+@keyframes darkMatterEmit {
+  0% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+  25% { opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(0); opacity: 0; }
+}
+
+@keyframes textShine {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
+  }
+}
+
+.animate-text-shine {
+  background-size: 200% auto;
+  animation: textShine 3s linear infinite;
+}

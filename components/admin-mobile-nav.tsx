@@ -53,6 +53,12 @@ export function AdminMobileNav({ username, email }: AdminMobileNavProps) {
               Manage Users
             </Button>
           </Link>
+          <Link href="/admin/games">
+            <Button variant="ghost" className={`w-full justify-start ${isActive("/admin/games")}`}>
+              <Gamepad2 className="mr-3 h-5 w-5" />
+              Manage Games
+            </Button>
+          </Link>
           <AdminReportNav />
           <Link href="/admin/global-chat">
             <Button variant="ghost" className={`w-full justify-start ${isActive("/admin/global-chat")}`}>

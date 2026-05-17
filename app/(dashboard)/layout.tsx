@@ -2,7 +2,7 @@ import Link from "next/link";
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import prisma from "@/lib/prisma";
-import { Gamepad2, Search, MessageSquare, Bell, User, LayoutDashboard, Globe, LogIn, LifeBuoy } from "lucide-react";
+import { Gamepad2, Search, MessageSquare, Bell, User, LayoutDashboard, Globe, LogIn, LifeBuoy, BadgeCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LogoutButton } from "@/components/logout-button";
 import { NotificationNavItem } from "@/components/notification-nav";
@@ -133,8 +133,20 @@ export default async function DashboardLayout({
                   {session?.user?.username?.charAt(0).toUpperCase() || "?"}
                 </div>
                 <div className="flex-1 overflow-hidden">
-                  <p className="text-sm font-medium truncate">{session?.user?.username}</p>
-                  <p className="text-xs text-muted-foreground truncate">{session?.user?.email}</p>
+                  {session?.user?.role === "ADMIN" ? (
+                    <>
+                      <p className="text-sm font-medium truncate flex items-center gap-1">
+                        <span className="bg-gradient-to-r from-purple-400 via-fuchsia-300 to-purple-500 bg-clip-text text-transparent animate-text-shine">{session?.user?.username}</span>
+                        <span className="flex shrink-0"><BadgeCheck className="h-5 w-5 text-white fill-blue-500" /></span>
+                      </p>
+                      <p className="text-xs text-muted-foreground truncate">{session?.user?.email}</p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="text-sm font-medium truncate">{session?.user?.username}</p>
+                      <p className="text-xs text-muted-foreground truncate">{session?.user?.email}</p>
+                    </>
+                  )}
                 </div>
               </div>
               <LogoutButton />

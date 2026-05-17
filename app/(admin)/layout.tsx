@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import Link from "next/link";
-import { Gamepad2, Users, LayoutDashboard, ShieldAlert, Globe, MessageSquare, Menu } from "lucide-react";
+import { Gamepad2, Users, LayoutDashboard, ShieldAlert, Globe, MessageSquare, Menu, BadgeCheck } from "lucide-react";
 import { LogoutButton } from "@/components/logout-button";
 import { AdminReportNav } from "@/components/admin-report-nav";
 import { AdminInboxNav } from "@/components/admin-inbox-nav";
@@ -33,6 +33,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <Link href="/admin/users" className="flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md hover:bg-muted text-foreground">
             <Users className="h-5 w-5 opacity-70" /> Manage Users
           </Link>
+          <Link href="/admin/games" className="flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md hover:bg-muted text-foreground">
+            <Gamepad2 className="h-5 w-5 opacity-70" /> Manage Games
+          </Link>
           <AdminReportNav />
           <Link href="/admin/global-chat" className="flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md hover:bg-muted text-foreground">
             <Globe className="h-5 w-5 opacity-70" /> Global Chat Mod
@@ -53,7 +56,10 @@ export default async function AdminLayout({ children }: { children: React.ReactN
               {session.user?.username?.charAt(0).toUpperCase() || "A"}
             </div>
             <div className="flex-1 overflow-hidden">
-              <p className="text-sm font-medium truncate">{session.user?.username}</p>
+              <p className="text-sm font-medium truncate flex items-center gap-1">
+                <span className="bg-gradient-to-r from-purple-400 via-fuchsia-300 to-purple-500 bg-clip-text text-transparent animate-text-shine">{session.user?.username}</span>
+                <span className="flex shrink-0"><BadgeCheck className="h-5 w-5 text-white fill-blue-500" /></span>
+              </p>
               <p className="text-xs text-muted-foreground truncate">{session.user?.email}</p>
             </div>
           </div>

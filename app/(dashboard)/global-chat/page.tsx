@@ -9,9 +9,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { Globe, Send, LogIn, User as UserIcon, ShieldCheck, Smile, Trash2, Megaphone } from "lucide-react";
+import { Globe, Send, LogIn, User as UserIcon, ShieldCheck, Smile, Trash2, Megaphone, BadgeCheck } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
+import { DarkMatterBorder } from "@/components/reactbits/dark-matter-border";
 import EmojiPicker from "emoji-picker-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { UserHoverCard } from "@/components/user-hover-card";
@@ -257,17 +258,14 @@ export default function GlobalChatPage() {
                       </UserHoverCard>
                       <div className={`max-w-[85%] sm:max-w-[70%] flex flex-col ${isMe ? "items-end" : "items-start"}`}>
                         <div className="flex items-center gap-2 mb-0.5">
-                          <span 
-                            className={`text-xs font-bold tracking-wide ${isAdmin ? "text-red-600 dark:text-red-500" : "text-foreground"}`}
-                            style={isAdmin ? { textShadow: "1px 1px 0px #8B0000, 2px 2px 0px #5C0000" } : {}}
-                          >
-                            {isAdmin ? `[ADMIN] ${msg.user.username}` : msg.user.username}
+                          <span className={`text-xs font-bold tracking-wide flex items-center gap-1 ${isAdmin ? "bg-gradient-to-r from-purple-400 via-fuchsia-300 to-purple-500 bg-clip-text text-transparent drop-shadow-[0_0_8px_rgba(192,132,252,0.6)] animate-text-shine" : "text-foreground"}`}>
+                            {msg.user.username}
+                            {isAdmin && (
+                              <span title="Verified Admin" className="flex shrink-0">
+                                <BadgeCheck className="h-5 w-5 text-white fill-blue-500" />
+                              </span>
+                            )}
                           </span>
-                          {isAdmin && (
-                            <Badge variant="destructive" className="text-[9px] h-4 px-1 shadow-[0_2px_4px_rgba(255,0,0,0.4)]">
-                              <ShieldCheck className="h-2.5 w-2.5 mr-0.5" /> ADMIN
-                            </Badge>
-                          )}
                           <span className="text-[10px] text-muted-foreground">
                             {new Date(msg.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                           </span>
@@ -283,21 +281,67 @@ export default function GlobalChatPage() {
                               <Trash2 className="h-3.5 w-3.5 text-destructive" />
                             </Button>
                           )}
-                          <div
-                            className={`px-3 py-2 rounded-2xl text-sm shadow-sm ${
-                              msg.isDeleted
-                                ? "bg-muted/50 text-muted-foreground italic rounded-tl-sm"
-                                : isMe && isAdmin
-                                  ? "bg-red-600 text-white border-b-4 border-red-800 rounded-tr-sm"
+                          {(() => {
+                            // Parse combined image+caption messages
+                            const lines = msg.content.split('\n');
+                            const imageUrls: string[] = [];
+                            const textLines: string[] = [];
+                            lines.forEach(line => {
+                              const match = line.match(/^\!\[image\]\((.+?)\)$/);
+                              if (match) imageUrls.push(match[1]);
+                              else if (line.trim()) textLines.push(line);
+                            });
+                            const captionText = textLines.join('\n');
+
+                            // Admin gets dark grey, User gets dark grey, Other gets muted
+                            const bubbleClass = msg.isDeleted
+                              ? "bg-muted/50 text-muted-foreground italic rounded-tl-sm"
+                              : isAdmin && isMe
+                                ? "bg-zinc-800 border border-zinc-700 text-zinc-100 rounded-tr-sm relative"
+                                : isAdmin
+                                  ? "bg-zinc-800 border border-zinc-700 text-zinc-100 rounded-tl-sm relative"
                                   : isMe
-                                    ? "bg-primary text-primary-foreground rounded-tr-sm"
-                                    : isAdmin
-                                      ? "bg-gradient-to-br from-red-600/10 to-red-900/20 border-2 border-red-500/50 border-b-4 rounded-tl-sm text-red-100"
-                                      : "bg-muted rounded-tl-sm"
-                            }`}
-                          >
-                            {msg.content}
-                          </div>
+                                    ? "bg-zinc-800 border border-zinc-700 text-zinc-100 rounded-tr-sm shadow-sm"
+                                    : "bg-muted text-foreground rounded-tl-sm";
+
+                            if (imageUrls.length > 0) {
+                              return (
+                                <div className={`rounded-2xl max-w-[260px] sm:max-w-[300px] md:max-w-[340px] shadow-sm relative ${
+                                  msg.isDeleted ? bubbleClass
+                                  : isAdmin ? bubbleClass
+                                  : isMe ? "bg-zinc-800 border border-zinc-700 rounded-tr-sm"
+                                  : "bg-muted border border-border/50 rounded-tl-sm"
+                                }`}>
+                                  {!msg.isDeleted && isAdmin && <DarkMatterBorder isRight={isMe} />}
+                                  <div className={`p-1.5 ${imageUrls.length > 1 ? 'grid grid-cols-2 gap-1.5' : ''}`}>
+                                    {imageUrls.map((url, i) => (
+                                      <img
+                                        key={i}
+                                        src={url}
+                                        alt="Uploaded"
+                                        className={`rounded-xl cursor-pointer hover:opacity-90 transition-opacity object-cover w-full ${
+                                          imageUrls.length === 1 ? 'max-h-[280px]'
+                                          : imageUrls.length === 3 && i === 0 ? 'col-span-2 max-h-[180px]'
+                                          : 'max-h-[140px]'
+                                        }`}
+                                        onClick={() => window.open(url, '_blank')}
+                                      />
+                                    ))}
+                                  </div>
+                                  {captionText && (
+                                    <p className={`text-sm break-words px-3 py-2 ${isMe ? "text-right" : ""}`}>{captionText}</p>
+                                  )}
+                                </div>
+                              );
+                            }
+
+                            return (
+                                <div className={`px-3 md:px-4 py-2 rounded-2xl shadow-sm relative ${bubbleClass}`}>
+                                  {!msg.isDeleted && isAdmin && <DarkMatterBorder isRight={isMe} />}
+                                  <p className="text-sm break-words">{msg.content}</p>
+                                </div>
+                            );
+                          })()}
                         </div>
                       </div>
                     </div>

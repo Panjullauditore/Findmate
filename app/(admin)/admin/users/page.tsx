@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Users, ShieldBan, ShieldCheck, User, Star } from "lucide-react";
+import { Users, ShieldBan, ShieldCheck, User, Star, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 interface UserData {
@@ -50,6 +50,24 @@ export default function AdminUsersPage() {
       queryClient.invalidateQueries({ queryKey: ["admin-users"] });
     },
     onError: () => toast.error("Failed to update user."),
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (userId: string) => {
+      const res = await fetch("/api/admin/users", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Failed to delete user");
+      return data;
+    },
+    onSuccess: () => {
+      toast.success("User deleted permanently.");
+      queryClient.invalidateQueries({ queryKey: ["admin-users"] });
+    },
+    onError: (err: any) => toast.error(err.message || "Failed to delete user."),
   });
 
   const users: UserData[] = data?.data || [];
@@ -113,12 +131,12 @@ export default function AdminUsersPage() {
                         </div>
                       </div>
                     </div>
-                    <div className="shrink-0 w-full sm:w-auto">
+                    <div className="shrink-0 w-full sm:w-auto flex gap-2">
                       {user.isBanned ? (
                         <Button
                           size="sm"
                           variant="outline"
-                          className="w-full sm:w-auto text-green-600 border-green-600 hover:bg-green-600 hover:text-white"
+                          className="flex-1 sm:flex-none text-green-600 border-green-600 hover:bg-green-600 hover:text-white"
                           disabled={banMutation.isPending}
                           onClick={() => banMutation.mutate({ userId: user.id, isBanned: false })}
                         >
@@ -129,7 +147,7 @@ export default function AdminUsersPage() {
                         <Button
                           size="sm"
                           variant="outline"
-                          className="w-full sm:w-auto text-destructive border-destructive hover:bg-destructive hover:text-white"
+                          className="flex-1 sm:flex-none text-destructive border-destructive hover:bg-destructive hover:text-white"
                           disabled={banMutation.isPending}
                           onClick={() => banMutation.mutate({ userId: user.id, isBanned: true })}
                         >
@@ -137,6 +155,19 @@ export default function AdminUsersPage() {
                           Ban
                         </Button>
                       )}
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="text-destructive border-destructive/50 hover:bg-destructive hover:text-white"
+                        disabled={deleteMutation.isPending}
+                        onClick={() => {
+                          if (confirm(`Permanently delete ${user.username}? This will remove ALL their data (messages, reviews, preferences, etc). This cannot be undone.`)) {
+                            deleteMutation.mutate(user.id);
+                          }
+                        }}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
                     </div>
                   </div>
                 ))}

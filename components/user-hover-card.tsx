@@ -6,7 +6,7 @@ import { useSession } from "next-auth/react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
-import { Star, UserPlus, MessageSquare, Ban } from "lucide-react";
+import { Star, UserPlus, MessageSquare, Ban, BadgeCheck } from "lucide-react";
 import { ReportModal } from "@/components/report-modal";
 import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
@@ -102,7 +102,16 @@ export function UserHoverCard({ userId, username, image, role, children }: UserH
                 </AvatarFallback>
               </Avatar>
               <div className="flex flex-col pt-1">
-                <h3 className="font-bold text-lg text-zinc-100">{username}</h3>
+                <h3 className="font-bold text-lg flex items-center gap-1.5">
+                  <span className={profile.role === "ADMIN" ? "bg-gradient-to-r from-purple-400 via-fuchsia-300 to-purple-500 bg-clip-text text-transparent animate-text-shine" : "text-zinc-100"}>
+                    {username}
+                  </span>
+                  {profile.role === "ADMIN" && (
+                    <span title="Verified Admin" className="flex shrink-0">
+                      <BadgeCheck className="h-5 w-5 text-white fill-blue-500" />
+                    </span>
+                  )}
+                </h3>
                 <div className="flex items-center gap-1.5 text-sm mt-0.5">
                   <Star className="h-4 w-4 fill-yellow-500 text-yellow-500" />
                   <span className="font-semibold text-zinc-200">{profile.totalRating.toFixed(1)}</span>

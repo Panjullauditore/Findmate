@@ -16,6 +16,11 @@ Proyek ini menggunakan **Tailwind CSS v4** yang berbasis mesin engine **Oxide**.
 *   **Cara Kerja:** Berbeda dengan versi sebelumnya, v4 tidak memerlukan file konfigurasi JavaScript yang rumit. Semua konfigurasi dilakukan langsung di dalam file CSS menggunakan variabel CSS.
 *   **Optimasi:** Tailwind hanya menghasilkan CSS yang benar-benar digunakan (*Just-In-Time compilation*), memastikan ukuran file CSS akhir sangat kecil (biasanya di bawah 20KB).
 
+### C. Advanced UI & Animation (Admin Branding)
+*   **CSS Animations & Keyframes:** Menggunakan animasi kustom (`@keyframes`) seperti `textShine` secara langsung di file konfigurasi root (`globals.css`) untuk menciptakan efek visual dinamis.
+*   **Diferensiasi Visual:** Sistem menerapkan gaya khusus bagi pengguna dengan role `ADMIN`, seperti teks gradasi ungu-fuchsia yang bersinar (*text shine*) dan efek *Dark Matter border* pada gelembung chat.
+*   **Implementasi Performa:** Animasi ini menggunakan *hardware-accelerated CSS* (mengandalkan properti `background-position` dan `transform`) sehingga tidak membebani siklus render React (GPU-accelerated) meskipun diterapkan di banyak pesan chat secara bersamaan.
+
 ---
 
 ## 2. Sistem Keamanan & Autentikasi (NextAuth.js v5)

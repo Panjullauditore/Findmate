@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Send, User as UserIcon, MessageSquare, Smile, Trash2, Paperclip, ArrowLeft } from "lucide-react";
+import { Send, User as UserIcon, MessageSquare, Smile, Trash2, Paperclip, ArrowLeft, BadgeCheck, X, Plus } from "lucide-react";
 import { ReviewModal } from "@/components/review-modal";
 import { ReportModal } from "@/components/report-modal";
 import EmojiPicker from "emoji-picker-react";
@@ -19,6 +19,7 @@ import { useChatStore } from "@/store/chatStore";
 import { usePresenceStore } from "@/store/presenceStore";
 import { formatDateLabel, getDateKey } from "@/lib/date-utils";
 import { uploadFiles } from "@/utils/uploadthing";
+import { DarkMatterBorder } from "@/components/reactbits/dark-matter-border";
 
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
@@ -49,8 +50,12 @@ function ChatContent() {
   const [inputValue, setInputValue] = useState("");
   const [isUploading, setIsUploading] = useState(false);
   const [showChatOnMobile, setShowChatOnMobile] = useState(false);
+  const [previewImages, setPreviewImages] = useState<{ file: File; url: string }[]>([]);
+  const [imageCaption, setImageCaption] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const addMoreInputRef = useRef<HTMLInputElement>(null);
+  const captionInputRef = useRef<HTMLInputElement>(null);
   const resetChat = useChatStore((s) => s.reset);
   const onlineUsers = usePresenceStore((s) => s.onlineUsers);
 
@@ -98,6 +103,14 @@ function ChatContent() {
       }
     }
   }, [userIdQuery, displayFriends, selectedUser]);
+
+  // Reset selected user when navigating away from a specific user query (e.g. clicking 'Chat' from 'Contact Support')
+  useEffect(() => {
+    if (!userIdQuery) {
+      setSelectedUser(null);
+      setShowChatOnMobile(false);
+    }
+  }, [userIdQuery]);
 
   const { data: messagesRes, refetch: refetchMessages } = useQuery({
     queryKey: ["messages", selectedUser?.id],
@@ -189,47 +202,86 @@ function ChatContent() {
   };
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file || !selectedUser) return;
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0 || !selectedUser) return;
 
-    if (!file.type.startsWith('image/')) {
+    const imageFiles = files.filter(f => f.type.startsWith('image/'));
+    if (imageFiles.length === 0) {
       toast.error('Only images are allowed');
       return;
     }
 
+    const remaining = 3 - previewImages.length;
+    const toAdd = imageFiles.slice(0, remaining);
+
+    if (imageFiles.length > remaining) {
+      toast.error(`Maximum 3 images. Only ${remaining} more can be added.`);
+    }
+
+    const newPreviews = toAdd.map(file => ({
+      file,
+      url: URL.createObjectURL(file),
+    }));
+
+    setPreviewImages(prev => [...prev, ...newPreviews]);
+    if (previewImages.length === 0) setImageCaption("");
+    if (fileInputRef.current) fileInputRef.current.value = '';
+    if (addMoreInputRef.current) addMoreInputRef.current.value = '';
+
+    setTimeout(() => captionInputRef.current?.focus(), 100);
+  };
+
+  const handleRemovePreviewImage = (index: number) => {
+    setPreviewImages(prev => {
+      const updated = [...prev];
+      URL.revokeObjectURL(updated[index].url);
+      updated.splice(index, 1);
+      return updated;
+    });
+  };
+
+  const handleCancelPreview = () => {
+    previewImages.forEach(img => URL.revokeObjectURL(img.url));
+    setPreviewImages([]);
+    setImageCaption("");
+  };
+
+  const handleSendImageWithCaption = async () => {
+    if (previewImages.length === 0 || !selectedUser) return;
+
     setIsUploading(true);
 
     try {
-      const res = await uploadFiles("chatImage", { files: [file] });
-      
+      const res = await uploadFiles("chatImage", {
+        files: previewImages.map(p => p.file),
+      });
+
       if (res && res.length > 0) {
-        // Auto-send the image as markdown
-        const imageUrl = res[0].url;
+        // Build combined content: images + caption in one message
+        const imageParts = res.map(r => `![image](${r.url})`).join('\n');
+        const caption = imageCaption.trim();
+        const combinedContent = caption ? `${imageParts}\n${caption}` : imageParts;
+
         const tempId = Date.now().toString();
-        const newMsg: Message = {
+        const combinedMsg: Message = {
           id: tempId,
           senderId: currentUserId as string,
           receiverId: selectedUser.id,
-          content: `![image](${imageUrl})`,
+          content: combinedContent,
           createdAt: new Date().toISOString(),
         };
-
-        setMessages((prev) => [...prev, newMsg]);
-
+        setMessages(prev => [...prev, combinedMsg]);
         await fetch("/api/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            receiverId: selectedUser.id,
-            content: newMsg.content,
-          }),
+          body: JSON.stringify({ receiverId: selectedUser.id, content: combinedMsg.content }),
         });
       }
     } catch (error) {
       toast.error('An error occurred during upload');
     } finally {
       setIsUploading(false);
-      if (fileInputRef.current) fileInputRef.current.value = '';
+      handleCancelPreview();
     }
   };
 
@@ -275,7 +327,16 @@ function ChatContent() {
                       )}
                     </div>
                     <div className="flex-1 overflow-hidden">
-                      <h4 className="font-medium truncate">{friend.username}</h4>
+                      <h4 className="font-medium truncate flex items-center gap-1">
+                        <span className={friend.role === "ADMIN" ? "bg-gradient-to-r from-purple-400 via-fuchsia-300 to-purple-500 bg-clip-text text-transparent animate-text-shine" : ""}>
+                          {friend.username}
+                        </span>
+                        {friend.role === "ADMIN" && (
+                          <span title="Verified Admin" className="flex shrink-0">
+                            <BadgeCheck className="h-5 w-5 text-white fill-blue-500" />
+                          </span>
+                        )}
+                      </h4>
                     </div>
                   </button>
                 ))}
@@ -304,7 +365,16 @@ function ChatContent() {
                 <AvatarFallback><UserIcon className="h-5 w-5" /></AvatarFallback>
               </Avatar>
               <div className="flex flex-col min-w-0">
-                <CardTitle className="text-base md:text-lg truncate">{selectedUser.username}</CardTitle>
+                <CardTitle className="text-base md:text-lg truncate flex items-center gap-1.5">
+                  <span className={selectedUser.role === "ADMIN" ? "bg-gradient-to-r from-purple-400 via-fuchsia-300 to-purple-500 bg-clip-text text-transparent animate-text-shine" : ""}>
+                    {selectedUser.username}
+                  </span>
+                  {selectedUser.role === "ADMIN" && (
+                    <span title="Verified Admin" className="flex shrink-0">
+                      <BadgeCheck className="h-5 w-5 text-white fill-blue-500" />
+                    </span>
+                  )}
+                </CardTitle>
                 <span className="text-xs text-muted-foreground">
                   {onlineUsers.has(selectedUser.id) ? "Online" : "Offline"}
                 </span>
@@ -318,7 +388,7 @@ function ChatContent() {
                 )}
               </div>
             </CardHeader>
-            <CardContent className="flex-1 p-3 md:p-4 flex flex-col overflow-hidden min-h-0">
+            <CardContent className="flex-1 p-3 md:p-4 flex flex-col overflow-hidden min-h-0 relative">
               <div 
                 ref={scrollRef} 
                 className="flex-1 overflow-y-auto space-y-4 pr-2 md:pr-4 pb-4"
@@ -361,26 +431,69 @@ function ChatContent() {
                             </Button>
                           )}
                           <div className={`flex flex-col ${isMine ? "items-end" : "items-start"}`}>
-                            <div
-                              className={`px-3 md:px-4 py-2 rounded-2xl ${
-                                msg.isDeleted
-                                  ? "bg-muted/50 text-muted-foreground italic"
-                                  : isMine
-                                    ? "bg-primary text-primary-foreground rounded-tr-sm"
-                                    : "bg-muted rounded-tl-sm"
-                              }`}
-                            >
-                              {msg.content.startsWith("![image](") && msg.content.endsWith(")") ? (
-                                <img 
-                                  src={msg.content.slice(9, -1)} 
-                                  alt="Uploaded Image" 
-                                  className="max-w-[180px] sm:max-w-[250px] md:max-w-[300px] rounded-lg cursor-pointer hover:opacity-90 transition-opacity border bg-background" 
-                                  onClick={() => window.open(msg.content.slice(9, -1), '_blank')} 
-                                />
-                              ) : (
-                                <p className="text-sm break-words">{msg.content}</p>
-                              )}
-                            </div>
+                            {(() => {
+                              // Parse combined image+caption messages
+                              const lines = msg.content.split('\n');
+                              const imageUrls: string[] = [];
+                              const textLines: string[] = [];
+                              lines.forEach(line => {
+                                const match = line.match(/^\!\[image\]\((.+?)\)$/);
+                                if (match) imageUrls.push(match[1]);
+                                else if (line.trim()) textLines.push(line);
+                              });
+                              const captionText = textLines.join('\n');
+
+                              if (imageUrls.length > 0) {
+                                return (
+                                  <div
+                                    className={`rounded-2xl max-w-[260px] sm:max-w-[300px] md:max-w-[340px] relative ${
+                                      msg.isDeleted
+                                        ? "bg-muted/50 text-muted-foreground italic p-3"
+                                        : isMine
+                                          ? "bg-zinc-800 border border-zinc-700 rounded-tr-sm"
+                                          : "bg-muted border border-border/50 rounded-tl-sm"
+                                    }`}
+                                  >
+                                    {!isMine && selectedUser?.role === "ADMIN" && <DarkMatterBorder isRight={false} />}
+                                    {isMine && session?.user?.role === "ADMIN" && <DarkMatterBorder isRight={true} />}
+                                    <div className={`p-1.5 ${imageUrls.length > 1 ? 'grid grid-cols-2 gap-1.5' : ''}`}>
+                                      {imageUrls.map((url, i) => (
+                                        <img
+                                          key={i}
+                                          src={url}
+                                          alt="Uploaded"
+                                          className={`rounded-xl cursor-pointer hover:opacity-90 transition-opacity object-cover w-full ${
+                                            imageUrls.length === 1 ? 'max-h-[280px]'
+                                            : imageUrls.length === 3 && i === 0 ? 'col-span-2 max-h-[180px]'
+                                            : 'max-h-[140px]'
+                                          }`}
+                                          onClick={() => window.open(url, '_blank')}
+                                        />
+                                      ))}
+                                    </div>
+                                    {captionText && (
+                                      <p className={`text-sm break-words px-3 py-2 text-foreground ${isMine ? "text-right" : ""}`}>{captionText}</p>
+                                    )}
+                                  </div>
+                                );
+                              }
+
+                              return (
+                                <div
+                                  className={`px-3 md:px-4 py-2 rounded-2xl shadow-sm relative ${
+                                    msg.isDeleted
+                                      ? "bg-muted/50 text-muted-foreground italic"
+                                      : isMine
+                                        ? "bg-zinc-800 border border-zinc-700 text-zinc-100 rounded-tr-sm"
+                                        : "bg-zinc-800 border border-zinc-700 text-zinc-100 rounded-tl-sm"
+                                  }`}
+                                >
+                                  {!isMine && selectedUser?.role === "ADMIN" && <DarkMatterBorder isRight={false} />}
+                                  {isMine && session?.user?.role === "ADMIN" && <DarkMatterBorder isRight={true} />}
+                                  <p className="text-sm break-words">{msg.content}</p>
+                                </div>
+                              );
+                            })()}
                             <span className="text-[10px] text-muted-foreground mt-1 px-1">
                               {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                             </span>
@@ -391,10 +504,92 @@ function ChatContent() {
                   })
                 )}
               </div>
+
+              {/* Image Preview Overlay (WhatsApp-style) */}
+              {previewImages.length > 0 && (
+                <div className="absolute inset-0 z-20 bg-background/95 backdrop-blur-sm flex flex-col">
+                  {/* Preview Header */}
+                  <div className="flex items-center justify-between px-4 py-3 border-b">
+                    <div className="flex items-center gap-2">
+                      <Paperclip className="h-4 w-4 text-muted-foreground" />
+                      <span className="text-sm font-medium">Send {previewImages.length} image{previewImages.length > 1 ? 's' : ''}</span>
+                    </div>
+                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={handleCancelPreview}>
+                      <X className="h-4 w-4" />
+                    </Button>
+                  </div>
+
+                  {/* Image Preview Grid */}
+                  <div className="flex-1 flex items-center justify-center p-4 overflow-hidden">
+                    <div className={`grid gap-3 max-w-full max-h-full ${previewImages.length === 1 ? 'grid-cols-1' : previewImages.length === 2 ? 'grid-cols-2' : 'grid-cols-3'}`}>
+                      {previewImages.map((img, i) => (
+                        <div key={i} className="relative group">
+                          <img
+                            src={img.url}
+                            alt={`Preview ${i + 1}`}
+                            className="max-h-[250px] w-full rounded-xl object-contain shadow-lg border"
+                          />
+                          <button
+                            onClick={() => handleRemovePreviewImage(i)}
+                            className="absolute top-2 right-2 h-6 w-6 rounded-full bg-black/60 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-black/80"
+                          >
+                            <X className="h-3 w-3" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Add more + Caption + Send */}
+                  <div className="px-4 py-3 border-t flex gap-2 items-center">
+                    {previewImages.length < 3 && (
+                      <>
+                        <input type="file" accept="image/*" multiple className="hidden" ref={addMoreInputRef} onChange={handleImageUpload} />
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="icon"
+                          className="rounded-full shrink-0 h-10 w-10"
+                          onClick={() => addMoreInputRef.current?.click()}
+                        >
+                          <Plus className="h-5 w-5 text-muted-foreground" />
+                        </Button>
+                      </>
+                    )}
+                    <Input
+                      ref={captionInputRef}
+                      placeholder="Add a caption..."
+                      value={imageCaption}
+                      onChange={(e) => setImageCaption(e.target.value)}
+                      className="flex-1 rounded-full bg-muted/50 h-10"
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' && !e.shiftKey) {
+                          e.preventDefault();
+                          handleSendImageWithCaption();
+                        }
+                      }}
+                      disabled={isUploading}
+                    />
+                    <Button
+                      size="icon"
+                      className="rounded-full shadow-md shrink-0 h-10 w-10"
+                      onClick={handleSendImageWithCaption}
+                      disabled={isUploading}
+                    >
+                      {isUploading ? (
+                        <div className="h-4 w-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                      ) : (
+                        <Send className="h-4 w-4" />
+                      )}
+                    </Button>
+                  </div>
+                </div>
+              )}
+
               <form onSubmit={handleSendMessage} className="mt-auto flex gap-2 pt-2 shrink-0 border-t mt-2">
                 {session?.user?.role === "USER" && selectedUser?.role === "ADMIN" && (
                   <>
-                    <input type="file" accept="image/*" className="hidden" ref={fileInputRef} onChange={handleImageUpload} />
+                    <input type="file" accept="image/*" multiple className="hidden" ref={fileInputRef} onChange={handleImageUpload} />
                     <Button type="button" variant="outline" size="icon" className="rounded-full shrink-0 h-10 w-10 border-amber-200 hover:bg-amber-100 dark:border-amber-900 dark:hover:bg-amber-900/30" onClick={() => fileInputRef.current?.click()} disabled={isUploading}>
                       <Paperclip className={`h-5 w-5 text-amber-500 ${isUploading ? 'animate-pulse' : ''}`} />
                     </Button>

@@ -183,7 +183,7 @@ Table GlobalMessage {
 
 Enum UserRole {
   USER
-  ADMIN
+  ADMIN [note: 'ADMIN users have special UI features like animated text and borders']
 }
 
 Enum FriendRequestStatus {

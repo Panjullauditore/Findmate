@@ -43,6 +43,7 @@
 - **Manajemen Laporan** — Review, resolve, atau dismiss laporan
 - **Live Chat Support** — Inbox pesan dari pengguna
 - **Moderasi Chat Global** — Hapus pesan yang melanggar
+- **Admin Branding** — Efek visual khusus (animasi teks gradien bercahaya & *dark matter border*) untuk identitas admin
 
 ---
 
