@@ -1,9 +1,26 @@
+// FindMate — Gaming Teammate Finder
+// Database Schema (DBML)
+// Auto-synced from prisma/schema.prisma
+
+Project FindMate {
+  database_type: 'PostgreSQL'
+  Note: '''
+    FindMate adalah platform web untuk membantu para gamer
+    menemukan teman bermain (teammate) berdasarkan game,
+    rank, role, dan waktu bermain.
+  '''
+}
+
+// =============================================
+// NextAuth.js Standard Models
+// =============================================
+
 Table Account {
-  id varchar [pk]
-  userId varchar
-  type varchar
-  provider varchar
-  providerAccountId varchar
+  id varchar [pk, note: 'cuid()']
+  userId varchar [not null, note: 'FK → User.id']
+  type varchar [not null]
+  provider varchar [not null]
+  providerAccountId varchar [not null]
   refresh_token text
   access_token text
   expires_at int
@@ -15,175 +32,231 @@ Table Account {
   indexes {
     (provider, providerAccountId) [unique]
   }
+
+  Note: 'OAuth account linked to a User (Google, etc.)'
 }
 
 Table Session {
-  id varchar [pk]
-  sessionToken varchar [unique]
-  userId varchar
-  expires datetime
-}
+  id varchar [pk, note: 'cuid()']
+  sessionToken varchar [unique, not null]
+  userId varchar [not null, note: 'FK → User.id']
+  expires datetime [not null]
 
-Table User {
-  id varchar [pk]
-  name varchar
-  email varchar [unique]
-  emailVerified datetime
-  image varchar
-  username varchar [unique]
-  lastUsernameChangeAt datetime
-  password varchar
-  fullName varchar
-  bio text
-  role UserRole [default: 'USER']
-  isBanned boolean [default: false]
-  totalRating float [default: 0]
-  totalMatches int [default: 0]
-  isOnline boolean [default: false]
-  lastSeen datetime [default: `now()`]
-  createdAt datetime [default: `now()`]
-  updatedAt datetime
+  Note: 'Active user sessions managed by NextAuth'
 }
 
 Table VerificationToken {
-  identifier varchar
-  token varchar [unique]
-  expires datetime
+  identifier varchar [not null]
+  token varchar [unique, not null]
+  expires datetime [not null]
 
   indexes {
     (identifier, token) [unique]
   }
+
+  Note: 'Email verification tokens for registration flow'
 }
 
+// =============================================
+// Core User Model
+// =============================================
+
+Table User {
+  id varchar [pk, note: 'cuid()']
+  name varchar
+  email varchar [unique]
+  emailVerified datetime
+  image varchar
+
+  // FindMate Custom Fields
+  username varchar [unique, note: 'Unique display name, changeable with cooldown']
+  lastUsernameChangeAt datetime [note: 'Tracks username change cooldown']
+  password varchar [note: 'Hashed password for credential login']
+  fullName varchar
+  bio text
+  role UserRole [not null, default: 'USER']
+  isBanned boolean [not null, default: false]
+  totalRating float [not null, default: 0, note: 'Aggregate rating from reviews']
+  totalMatches int [not null, default: 0, note: 'Total teammate matches']
+  isOnline boolean [not null, default: false, note: 'Real-time presence via Pusher']
+  lastSeen datetime [not null, default: `now()`]
+  createdAt datetime [not null, default: `now()`]
+  updatedAt datetime [not null, note: '@updatedAt']
+
+  Note: 'Central user entity — supports OAuth + credential auth'
+}
+
+// =============================================
+// Game & Preference Models
+// =============================================
+
 Table Game {
-  id varchar [pk]
-  name varchar [unique]
-  slug varchar [unique]
+  id varchar [pk, note: 'cuid()']
+  name varchar [unique, not null]
+  slug varchar [unique, not null, note: 'URL-friendly identifier']
   icon varchar
   description text
-  maxTeamSize int [default: 5]
-  isActive boolean [default: true]
-  createdAt datetime [default: `now()`]
-  updatedAt datetime
+  maxTeamSize int [not null, default: 5]
+  isActive boolean [not null, default: true]
+  createdAt datetime [not null, default: `now()`]
+  updatedAt datetime [not null, note: '@updatedAt']
+
+  Note: 'Supported games (Mobile Legends, Valorant, Dota 2, etc.)'
 }
 
 Table GameRole {
-  id varchar [pk]
-  gameId varchar
-  name varchar
+  id varchar [pk, note: 'cuid()']
+  gameId varchar [not null, note: 'FK → Game.id']
+  name varchar [not null]
   icon varchar
 
   indexes {
     (gameId, name) [unique]
   }
+
+  Note: 'In-game roles per game (Tank, Support, Duelist, etc.)'
 }
 
 Table GameRank {
-  id varchar [pk]
-  gameId varchar
-  name varchar
-  tierLevel int
+  id varchar [pk, note: 'cuid()']
+  gameId varchar [not null, note: 'FK → Game.id']
+  name varchar [not null]
+  tierLevel int [not null, note: 'Higher number = higher rank']
   icon varchar
 
   indexes {
     (gameId, name) [unique]
   }
+
+  Note: 'Rank tiers per game (Bronze, Silver, Gold, Diamond, etc.)'
 }
 
 Table UserGamePreference {
-  id varchar [pk]
-  userId varchar
-  gameId varchar
-  rankId varchar
-  playTime json
-  isMainGame boolean [default: false]
+  id varchar [pk, note: 'cuid()']
+  userId varchar [not null, note: 'FK → User.id']
+  gameId varchar [not null, note: 'FK → Game.id']
+  rankId varchar [note: 'FK → GameRank.id (nullable)']
+  playTime json [note: 'Stores preferred playing hours as JSON']
+  isMainGame boolean [not null, default: false]
 
   indexes {
     (userId, gameId) [unique]
   }
+
+  Note: 'User preference for a specific game — rank, role, and play schedule'
 }
 
 Table UserGameRole {
-  preferenceId varchar
-  roleId varchar
+  preferenceId varchar [not null, note: 'FK → UserGamePreference.id']
+  roleId varchar [not null, note: 'FK → GameRole.id']
 
   indexes {
     (preferenceId, roleId) [pk]
   }
+
+  Note: 'Many-to-many junction: links preferences to game roles'
 }
 
+// =============================================
+// Social & Messaging Models
+// =============================================
+
 Table FriendRequest {
-  id varchar [pk]
-  senderId varchar
-  receiverId varchar
-  status FriendRequestStatus [default: 'PENDING']
-  message text
-  createdAt datetime [default: `now()`]
-  updatedAt datetime
+  id varchar [pk, note: 'cuid()']
+  senderId varchar [not null, note: 'FK → User.id (sender)']
+  receiverId varchar [not null, note: 'FK → User.id (receiver)']
+  status FriendRequestStatus [not null, default: 'PENDING']
+  message text [note: 'Optional message with friend request']
+  createdAt datetime [not null, default: `now()`]
+  updatedAt datetime [not null, note: '@updatedAt']
 
   indexes {
     (senderId, receiverId) [unique]
   }
+
+  Note: 'Friend request between two users (self-referencing User)'
 }
 
 Table Message {
-  id varchar [pk]
-  senderId varchar
-  receiverId varchar
-  content text
-  isRead boolean [default: false]
-  isDeleted boolean [default: false]
-  createdAt datetime [default: `now()`]
+  id varchar [pk, note: 'cuid()']
+  senderId varchar [not null, note: 'FK → User.id (sender)']
+  receiverId varchar [not null, note: 'FK → User.id (receiver)']
+  content text [not null]
+  isRead boolean [not null, default: false]
+  isDeleted boolean [not null, default: false, note: 'Soft delete']
+  createdAt datetime [not null, default: `now()`]
+
+  Note: 'Private direct message between two users (real-time via Pusher)'
 }
 
+Table GlobalMessage {
+  id varchar [pk, note: 'cuid()']
+  userId varchar [not null, note: 'FK → User.id']
+  content text [not null]
+  isDeleted boolean [not null, default: false, note: 'Soft delete for moderation']
+  createdAt datetime [not null, default: `now()`]
+
+  Note: 'Public chat room message visible to all users'
+}
+
+// =============================================
+// Review & Report Models
+// =============================================
+
 Table Review {
-  id varchar [pk]
-  reviewerId varchar
-  reviewedId varchar
-  gameId varchar
-  rating int [default: 5]
+  id varchar [pk, note: 'cuid()']
+  reviewerId varchar [not null, note: 'FK → User.id (who writes the review)']
+  reviewedId varchar [not null, note: 'FK → User.id (who is being reviewed)']
+  gameId varchar [not null, note: 'FK → Game.id']
+  rating int [not null, default: 5, note: 'Rating 1-5']
   comment text
-  createdAt datetime [default: `now()`]
+  createdAt datetime [not null, default: `now()`]
 
   indexes {
     (reviewerId, reviewedId, gameId) [unique]
   }
+
+  Note: 'Teammate review — one review per reviewer-reviewed-game combination'
 }
 
 Table Report {
-  id varchar [pk]
-  reporterId varchar
-  reportedId varchar
-  reason varchar
-  description text
-  status ReportStatus [default: 'PENDING']
-  handledById varchar
-  createdAt datetime [default: `now()`]
-  updatedAt datetime
+  id varchar [pk, note: 'cuid()']
+  reporterId varchar [not null, note: 'FK → User.id (who submits the report)']
+  reportedId varchar [not null, note: 'FK → User.id (who is reported)']
+  reason varchar [not null]
+  description text [not null]
+  status ReportStatus [not null, default: 'PENDING']
+  handledById varchar [note: 'FK → User.id (admin who handles the report)']
+  createdAt datetime [not null, default: `now()`]
+  updatedAt datetime [not null, note: '@updatedAt']
+
+  Note: 'User violation report — reviewed by admin'
 }
+
+// =============================================
+// Admin Models
+// =============================================
 
 Table AdminLog {
-  id varchar [pk]
-  adminId varchar
-  action varchar
-  targetType varchar
-  targetId varchar
-  details json
+  id varchar [pk, note: 'cuid()']
+  adminId varchar [not null, note: 'FK → User.id (admin who performed the action)']
+  action varchar [not null, note: 'Action type (BAN_USER, RESOLVE_REPORT, etc.)']
+  targetType varchar [not null, note: 'Entity type (User, Report, etc.)']
+  targetId varchar [not null, note: 'ID of the affected entity']
+  details json [note: 'Additional context as JSON']
   ipAddress varchar
-  createdAt datetime [default: `now()`]
+  createdAt datetime [not null, default: `now()`]
+
+  Note: 'Audit trail for all admin actions'
 }
 
-Table GlobalMessage {
-  id varchar [pk]
-  userId varchar
-  content text
-  isDeleted boolean [default: false]
-  createdAt datetime [default: `now()`]
-}
+// =============================================
+// Enums
+// =============================================
 
 Enum UserRole {
   USER
-  ADMIN [note: 'ADMIN users have special UI features like animated text and borders']
+  ADMIN [note: 'ADMIN users have special UI features like animated text and dark matter borders']
 }
 
 Enum FriendRequestStatus {
@@ -199,24 +272,47 @@ Enum ReportStatus {
   DISMISSED
 }
 
-Ref: Account.userId > User.id
-Ref: Session.userId > User.id
-Ref: GameRole.gameId > Game.id
-Ref: GameRank.gameId > Game.id
-Ref: UserGamePreference.userId > User.id
-Ref: UserGamePreference.gameId > Game.id
-Ref: UserGamePreference.rankId > GameRank.id
-Ref: UserGameRole.preferenceId > UserGamePreference.id
-Ref: UserGameRole.roleId > GameRole.id
-Ref: FriendRequest.senderId > User.id
-Ref: FriendRequest.receiverId > User.id
-Ref: Message.senderId > User.id
-Ref: Message.receiverId > User.id
-Ref: Review.reviewerId > User.id
-Ref: Review.reviewedId > User.id
-Ref: Review.gameId > Game.id
-Ref: Report.reporterId > User.id
-Ref: Report.reportedId > User.id
-Ref: Report.handledById > User.id
-Ref: AdminLog.adminId > User.id
-Ref: GlobalMessage.userId > User.id
+// =============================================
+// Relationships
+// =============================================
+
+// --- NextAuth Relations ---
+Ref account_user: Account.userId > User.id [delete: Cascade]
+Ref session_user: Session.userId > User.id [delete: Cascade]
+
+// --- Game Relations ---
+Ref gamerole_game: GameRole.gameId > Game.id [delete: Cascade]
+Ref gamerank_game: GameRank.gameId > Game.id [delete: Cascade]
+
+// --- User Game Preference Relations ---
+Ref preference_user: UserGamePreference.userId > User.id [delete: Cascade]
+Ref preference_game: UserGamePreference.gameId > Game.id [delete: Cascade]
+Ref preference_rank: UserGamePreference.rankId > GameRank.id [delete: Set Null]
+
+// --- User Game Role (junction) Relations ---
+Ref usergamerole_preference: UserGameRole.preferenceId > UserGamePreference.id [delete: Cascade]
+Ref usergamerole_role: UserGameRole.roleId > GameRole.id [delete: Cascade]
+
+// --- Friend Request Relations ---
+Ref friendrequest_sender: FriendRequest.senderId > User.id [delete: Cascade]
+Ref friendrequest_receiver: FriendRequest.receiverId > User.id [delete: Cascade]
+
+// --- Message Relations ---
+Ref message_sender: Message.senderId > User.id [delete: Cascade]
+Ref message_receiver: Message.receiverId > User.id [delete: Cascade]
+
+// --- Global Message Relations ---
+Ref globalmessage_user: GlobalMessage.userId > User.id [delete: Cascade]
+
+// --- Review Relations ---
+Ref review_reviewer: Review.reviewerId > User.id [delete: Cascade]
+Ref review_reviewed: Review.reviewedId > User.id [delete: Cascade]
+Ref review_game: Review.gameId > Game.id [delete: Cascade]
+
+// --- Report Relations ---
+Ref report_reporter: Report.reporterId > User.id [delete: Cascade]
+Ref report_reported: Report.reportedId > User.id [delete: Cascade]
+Ref report_handler: Report.handledById > User.id [delete: Set Null]
+
+// --- Admin Log Relations ---
+Ref adminlog_admin: AdminLog.adminId > User.id [delete: Cascade]
