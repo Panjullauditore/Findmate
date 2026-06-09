@@ -270,7 +270,7 @@ export default function AdminLiveGlobalChatPage() {
                             {new Date(msg.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                           </span>
                         </div>
-                        <div className="flex items-center gap-2 group">
+                        <div className={`flex items-center gap-2 group ${isMe ? "flex-row" : "flex-row-reverse"}`}>
                           {canDelete && (
                             <Button 
                               variant="ghost" 

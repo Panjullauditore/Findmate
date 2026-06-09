@@ -39,6 +39,7 @@ export function UserHoverCard({ userId, username, image, role, children }: UserH
   const profile = profileRes?.data;
   const isTargetAdmin = role === "ADMIN" || profile?.role === "ADMIN";
   const currentUserIsAdmin = session?.user?.role === "ADMIN";
+  const isMe = userId === session?.user?.id;
 
   const handleBan = async () => {
     if (!confirm(`Are you sure you want to ban ${username}?`)) return;
@@ -119,7 +120,7 @@ export function UserHoverCard({ userId, username, image, role, children }: UserH
                 </div>
               </div>
               
-              {!isTargetAdmin && !currentUserIsAdmin && (
+              {!isMe && !isTargetAdmin && !currentUserIsAdmin && (
                 <div className="absolute top-0 right-0">
                   <ReportModal reportedId={userId} reportedName={username} />
                 </div>
@@ -166,7 +167,7 @@ export function UserHoverCard({ userId, username, image, role, children }: UserH
             </div>
 
             {/* Actions */}
-            {!isTargetAdmin && (
+            {!isMe && !isTargetAdmin && (
               <div className="flex gap-2 mt-4 pt-4 border-t border-zinc-800/50">
                 {currentUserIsAdmin ? (
                   <Button 
@@ -186,8 +187,7 @@ export function UserHoverCard({ userId, username, image, role, children }: UserH
                   </Button>
                 )}
                 <Link 
-                  href={`/chat?user=${userId}`} 
-                  target="_blank"
+                  href={currentUserIsAdmin ? `/admin/inbox?user=${userId}` : `/chat?user=${userId}`} 
                   className="flex-1 inline-flex items-center justify-center rounded-md text-sm h-10 px-4 py-2 bg-zinc-800 hover:bg-zinc-700 text-zinc-100 font-medium border-0"
                 >
                   <MessageSquare className="h-4 w-4 mr-2" /> Chat

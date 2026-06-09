@@ -73,7 +73,7 @@ export function MobileNav({ isGuest, username, email, adminId }: MobileNavProps)
               <Link href={`/login?callbackUrl=/chat?user=${adminId}`}>
                 <Button variant="ghost" className="w-full justify-start text-amber-500/70 hover:text-amber-500 hover:bg-amber-500/10">
                   <LifeBuoy className="mr-3 h-5 w-5" />
-                  Contact Support
+                  Contact Admin
                 </Button>
               </Link>
             </>
@@ -91,7 +91,7 @@ export function MobileNav({ isGuest, username, email, adminId }: MobileNavProps)
                 <Link href={`/chat?user=${adminId}`}>
                   <Button variant="ghost" className="w-full justify-start text-amber-500 hover:text-amber-600 hover:bg-amber-500/10">
                     <LifeBuoy className="mr-3 h-5 w-5" />
-                    Contact Support
+                    Contact Admin
                   </Button>
                 </Link>
               </div>

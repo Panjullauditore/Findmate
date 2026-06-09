@@ -417,7 +417,7 @@ function ChatContent() {
                         )}
                         <div
                           className={`flex items-center gap-2 group max-w-[85%] md:max-w-[70%] ${
-                            isMine ? "ml-auto flex-row-reverse" : "mr-auto flex-row"
+                            isMine ? "ml-auto flex-row" : "mr-auto flex-row-reverse"
                           }`}
                         >
                           {isMine && !msg.isDeleted && (Date.now() - new Date(msg.createdAt).getTime() <= 3 * 60 * 1000) && (
