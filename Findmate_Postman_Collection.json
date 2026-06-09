@@ -1,0 +1,1092 @@
+{
+	"info": {
+		"_postman_id": "c6a2e4b1-8b27-4c3e-b8d9-cf6e7d8f9a0b",
+		"name": "Findmate API Collection",
+		"description": "Collection API untuk pengujian seluruh endpoint platform Findmate, lengkap dengan folder per kategori, request body template, parameter query, dan baseUrl variable.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "1. Autentikasi & Otorisasi",
+			"item": [
+				{
+					"name": "Registrasi Pengguna Baru",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"gamer_cool\",\n  \"email\": \"gamer@example.com\",\n  \"password\": \"securepassword123\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/register",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"register"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Pusher Channel Authorization",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "socket_id",
+									"value": "12345.67890",
+									"type": "text"
+								},
+								{
+									"key": "channel_name",
+									"value": "private-user-cuid",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/pusher/auth",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"pusher",
+								"auth"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "NextAuth - Ambil Session",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/auth/session",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"session"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "NextAuth - Ambil CSRF Token",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/auth/csrf",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"csrf"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "NextAuth - Ambil Providers",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/auth/providers",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"providers"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "NextAuth - Sign Out",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/auth/signout",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"signout"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "2. Pengguna & Profil",
+			"item": [
+				{
+					"name": "Setup Username Awal",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"new_gamer_tag\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/users/setup",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"setup"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Cari Pemain (Matching)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/users/find?gameId=game_cuid_here&minRating=4&search=gamer",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"find"
+							],
+							"query": [
+								{
+									"key": "gameId",
+									"value": "game_cuid_here",
+									"description": "ID game wajib diisi"
+								},
+								{
+									"key": "minRating",
+									"value": "4",
+									"description": "Rating minimum (opsional)"
+								},
+								{
+									"key": "search",
+									"value": "gamer",
+									"description": "Nama/username pencarian (opsional)"
+								},
+								{
+									"key": "rankId",
+									"value": "rank_cuid_here",
+									"disabled": true
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Ambil Preferensi Game Sendiri",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/users/preferences",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"preferences"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Simpan/Ubah Preferensi Game",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"gameId\": \"game_cuid_here\",\n  \"rankId\": \"rank_cuid_here\",\n  \"roleIds\": [\n    \"role_cuid_1\",\n    \"role_cuid_2\"\n  ],\n  \"isMainGame\": true\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/users/preferences",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"preferences"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Hapus Preferensi Game",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"gameId\": \"game_cuid_here\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/users/preferences",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"preferences"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Ambil Profil Sendiri",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/users/profile",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"profile"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Ubah Profil Diri",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"bio\": \"New bio, professional gamer\",\n  \"image\": \"https://link-to-avatar.com\",\n  \"username\": \"new_username_cool\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/users/profile",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"profile"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Hapus Akun Sendiri",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/users/profile",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"profile"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Ambil Profil Publik Pengguna Lain",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/users/:id/public-profile",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								":id",
+								"public-profile"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "user_cuid_here",
+									"description": "ID pengguna target"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "3. Direct Message & Global Chat",
+			"item": [
+				{
+					"name": "Kirim Direct Message",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"receiverId\": \"target_user_cuid\",\n  \"content\": \"Halo bro, mabar yuk!\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/chat",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"chat"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Ambil Pesan Direct Message",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/chat?peerId=peer_user_cuid_here",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"chat"
+							],
+							"query": [
+								{
+									"key": "peerId",
+									"value": "peer_user_cuid_here"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Tarik Direct Message (Unsend)",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/chat/:id",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"chat",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "message_cuid_here"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Ambil Pesan Global Chat",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/global-chat",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"global-chat"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Kirim Pesan Global Chat",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"content\": \"Halo semua, salam kenal!\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/global-chat",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"global-chat"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Hapus Pesan Global Chat",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/global-chat/:id",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"global-chat",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "global_message_cuid_here"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "4. Pertemanan",
+			"item": [
+				{
+					"name": "Kirim Permintaan Pertemanan",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"receiverId\": \"target_user_cuid\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/friend",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"friend"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Tindakan Permintaan Pertemanan",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"requestId\": \"friend_request_cuid\",\n  \"action\": \"ACCEPTED\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/friend/action",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"friend",
+								"action"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Ambil Permintaan Pertemanan Pending",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/friend/requests",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"friend",
+								"requests"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Ambil Daftar Semua Teman",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/friends",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"friends"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "5. Games Publik",
+			"item": [
+				{
+					"name": "Ambil Daftar Game Aktif",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/games",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"games"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "6. Ulasan & Laporan",
+			"item": [
+				{
+					"name": "Submit Ulasan / Review",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"reviewedId\": \"user_cuid_being_reviewed\",\n  \"gameId\": \"game_cuid_here\",\n  \"rating\": 5,\n  \"comment\": \"Teman bermain yang sangat seru dan kooperatif!\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/reviews",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"reviews"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Ambil Ulasan Diterima",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/reviews",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"reviews"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Laporkan Pengguna (Report)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"reportedId\": \"target_user_cuid\",\n  \"reason\": \"Toxic Behavior\",\n  \"description\": \"Mengucapkan kata-kata kasar di global chat\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/reports",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"reports"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "7. Admin Panel (Khusus Admin)",
+			"item": [
+				{
+					"name": "Ambil Dashboard Stats",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/stats",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"stats"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Ambil Daftar User Reguler",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/users",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"users"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Ban/Unban Pengguna",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"userId\": \"target_user_cuid\",\n  \"isBanned\": true\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/admin/users",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"users"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Hapus Akun Pengguna",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"userId\": \"target_user_cuid\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/admin/users",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"users"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Ambil Daftar Semua Laporan",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/reports",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"reports"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Ambil Jumlah Laporan Pending",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/reports/count",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"reports",
+								"count"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Proses Tindakan Laporan",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"id\": \"report_cuid\",\n  \"action\": \"BAN\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/admin/reports",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"reports"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Hapus Permanen Pesan Global",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"messageId\": \"global_message_cuid\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/admin/global-chat",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"global-chat"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Ambil Seluruh Game (Termasuk Tidak Aktif)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/games",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"games"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Buat Game Baru",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Apex Legends\",\n  \"slug\": \"apex-legends\",\n  \"maxTeamSize\": 3,\n  \"roles\": [\n    \"Offensive\",\n    \"Defensive\",\n    \"Support\",\n    \"Recon\"\n  ],\n  \"ranks\": [\n    \"Bronze\",\n    \"Silver\",\n    \"Gold\",\n    \"Platinum\",\n    \"Diamond\",\n    \"Master\",\n    \"Apex Predator\"\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/admin/games",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"games"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Ubah Game (Aktif/Nonaktif/Info)",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"id\": \"game_cuid_here\",\n  \"isActive\": true,\n  \"maxTeamSize\": 5\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/admin/games",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"games"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Hapus Game Permanen",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"id\": \"game_cuid_here\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/admin/games",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"games"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Ambil Inbox Chat Bantuan",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/inbox/users",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"inbox",
+								"users"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Ambil Count Unread Chat Bantuan",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/inbox/count",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"inbox",
+								"count"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Tandai Chat Bantuan Telah Dibaca",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"senderId\": \"user_cuid_who_sent_message\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/admin/inbox/read",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"inbox",
+								"read"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:3000/api",
+			"type": "string"
+		}
+	]
+}
