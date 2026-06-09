@@ -1,6 +1,6 @@
 "use client";
 
-import { useSession } from "next-auth/react";
+import { useSession, signOut } from "next-auth/react";
 import { useEffect, useRef } from "react";
 import { pusherClient } from "@/lib/pusher-client";
 import { toast } from "sonner";
@@ -86,6 +86,13 @@ export function GlobalPusher() {
               onClick: () => router.push("/profile"),
             },
           });
+          break;
+        case "BAN":
+        case "DELETE":
+          toast.error(notif.message || "Your session has expired.");
+          setTimeout(() => {
+            signOut({ callbackUrl: "/login" });
+          }, 1500);
           break;
         default:
           useNotificationStore.getState().increment();

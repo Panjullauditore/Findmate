@@ -30,7 +30,11 @@ export default async function DashboardLayout({
       select: { isBanned: true }
     });
 
-    if (user?.isBanned) {
+    if (!user) {
+      redirect("/login?error=" + encodeURIComponent("Your account has been deleted."));
+    }
+
+    if (user.isBanned) {
       redirect("/login?error=" + encodeURIComponent("Your account has been suspended by an administrator."));
     }
   }

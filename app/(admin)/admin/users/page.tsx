@@ -1,6 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -25,6 +27,7 @@ interface UserData {
 
 export default function AdminUsersPage() {
   const queryClient = useQueryClient();
+  const [userToDelete, setUserToDelete] = useState<{ id: string, username: string | null } | null>(null);
 
   const { data, isLoading } = useQuery({
     queryKey: ["admin-users"],
@@ -160,11 +163,7 @@ export default function AdminUsersPage() {
                         variant="outline"
                         className="text-destructive border-destructive/50 hover:bg-destructive hover:text-white"
                         disabled={deleteMutation.isPending}
-                        onClick={() => {
-                          if (confirm(`Permanently delete ${user.username}? This will remove ALL their data (messages, reviews, preferences, etc). This cannot be undone.`)) {
-                            deleteMutation.mutate(user.id);
-                          }
-                        }}
+                        onClick={() => setUserToDelete(user)}
                       >
                         <Trash2 className="h-4 w-4" />
                       </Button>
@@ -176,6 +175,20 @@ export default function AdminUsersPage() {
           )}
         </CardContent>
       </Card>
+
+      <ConfirmDialog
+        isOpen={!!userToDelete}
+        onClose={() => setUserToDelete(null)}
+        onConfirm={() => {
+          if (userToDelete) {
+            deleteMutation.mutate(userToDelete.id);
+          }
+        }}
+        title="Delete User permanently"
+        description={`Permanently delete ${userToDelete?.username || "this user"}? This will remove ALL their data (messages, reviews, preferences, etc). This cannot be undone.`}
+        confirmText="Delete"
+        isDestructive
+      />
     </div>
   );
 }

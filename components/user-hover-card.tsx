@@ -11,6 +11,7 @@ import { ReportModal } from "@/components/report-modal";
 import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
 import { toast } from "sonner";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 
 interface UserHoverCardProps {
   userId: string;
@@ -23,6 +24,7 @@ interface UserHoverCardProps {
 export function UserHoverCard({ userId, username, image, role, children }: UserHoverCardProps) {
   const { data: session } = useSession();
   const [isOpen, setIsOpen] = useState(false);
+  const [showConfirmBan, setShowConfirmBan] = useState(false);
   const [isBanning, setIsBanning] = useState(false);
 
   const { data: profileRes, isLoading } = useQuery({
@@ -41,8 +43,7 @@ export function UserHoverCard({ userId, username, image, role, children }: UserH
   const currentUserIsAdmin = session?.user?.role === "ADMIN";
   const isMe = userId === session?.user?.id;
 
-  const handleBan = async () => {
-    if (!confirm(`Are you sure you want to ban ${username}?`)) return;
+  const executeBan = async () => {
     setIsBanning(true);
     try {
       const res = await fetch("/api/admin/users", {
@@ -171,7 +172,7 @@ export function UserHoverCard({ userId, username, image, role, children }: UserH
               <div className="flex gap-2 mt-4 pt-4 border-t border-zinc-800/50">
                 {currentUserIsAdmin ? (
                   <Button 
-                    onClick={handleBan} 
+                    onClick={() => setShowConfirmBan(true)} 
                     variant="destructive"
                     className="flex-1 font-medium border-0"
                     disabled={isBanning}
@@ -194,6 +195,15 @@ export function UserHoverCard({ userId, username, image, role, children }: UserH
                 </Link>
               </div>
             )}
+            <ConfirmDialog
+              isOpen={showConfirmBan}
+              onClose={() => setShowConfirmBan(false)}
+              onConfirm={executeBan}
+              title="Ban User"
+              description={`Are you sure you want to ban ${username}?`}
+              confirmText="Ban"
+              isDestructive
+            />
           </div>
         ) : (
           <div className="text-sm text-center text-zinc-500 py-4">Failed to load profile</div>

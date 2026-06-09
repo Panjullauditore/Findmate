@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
+import { pusherServer } from "@/lib/pusher-server";
 
 // Get all users (admin only)
 export async function GET() {
@@ -61,6 +62,17 @@ export async function PATCH(req: Request) {
       },
     });
 
+    if (isBanned) {
+      try {
+        await pusherServer.trigger(`user-${userId}`, "new-notification", {
+          type: "BAN",
+          message: "Your account has been suspended.",
+        });
+      } catch (err) {
+        console.error("Failed to send ban pusher trigger:", err);
+      }
+    }
+
     return NextResponse.json({ success: true, data: updated });
   } catch (error) {
     console.error("Admin ban user error:", error);
@@ -95,6 +107,15 @@ export async function DELETE(req: Request) {
     // Prevent deleting other admins
     if (user.role === "ADMIN") {
       return NextResponse.json({ success: false, message: "Cannot delete an admin account" }, { status: 403 });
+    }
+
+    try {
+      await pusherServer.trigger(`user-${userId}`, "new-notification", {
+        type: "DELETE",
+        message: "Your account has been permanently deleted.",
+      });
+    } catch (err) {
+      console.error("Failed to send delete pusher trigger:", err);
     }
 
     // Delete user (cascade will handle related data)

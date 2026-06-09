@@ -20,6 +20,7 @@ import {
   Gamepad2, Plus, Pencil, Trash2, X, Users, Trophy, ChevronDown, ChevronUp, Power,
 } from "lucide-react";
 import { toast } from "sonner";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 
 interface GameRole {
   id: string;
@@ -64,6 +65,7 @@ export default function AdminGamesPage() {
   const [editRoles, setEditRoles] = useState("");
   const [editRanks, setEditRanks] = useState("");
   const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [gameToDelete, setGameToDelete] = useState<{ id: string, name: string } | null>(null);
 
   const { data, isLoading } = useQuery({
     queryKey: ["admin-games"],
@@ -290,11 +292,7 @@ export default function AdminGamesPage() {
                           size="icon"
                           className="h-8 w-8 text-destructive hover:bg-destructive/10"
                           disabled={deleteMutation.isPending}
-                          onClick={() => {
-                            if (confirm(`Delete "${game.name}"? This will also remove all related player preferences, roles, and ranks. This cannot be undone.`)) {
-                              deleteMutation.mutate(game.id);
-                            }
-                          }}
+                          onClick={() => setGameToDelete(game)}
                         >
                           <Trash2 className="h-4 w-4" />
                         </Button>
@@ -383,6 +381,19 @@ export default function AdminGamesPage() {
           </div>
         </DialogContent>
       </Dialog>
+      <ConfirmDialog
+        isOpen={!!gameToDelete}
+        onClose={() => setGameToDelete(null)}
+        onConfirm={() => {
+          if (gameToDelete) {
+            deleteMutation.mutate(gameToDelete.id);
+          }
+        }}
+        title="Delete Game permanently"
+        description={`Delete "${gameToDelete?.name}"? This will also remove all related player preferences, roles, and ranks. This cannot be undone.`}
+        confirmText="Delete"
+        isDestructive
+      />
     </div>
   );
 }
