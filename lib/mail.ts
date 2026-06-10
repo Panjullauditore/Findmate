@@ -10,7 +10,7 @@ export const sendVerificationEmail = async (email: string, token: string) => {
       },
     });
 
-    const verifyUrl = `${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/verify-email?token=${token}`;
+    const verifyUrl = `${process.env.NEXT_PUBLIC_APP_URL || process.env.NEXTAUTH_URL || "http://localhost:3000"}/verify-email?token=${token}`;
 
     const mailOptions = {
       from: `"FindMate Community" <${process.env.EMAIL_USER}>`,
