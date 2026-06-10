@@ -98,6 +98,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
               email: user.email!,
               fullName: user.name,
               image: user.image,
+              emailVerified: new Date(),
               username: null,
               accounts: {
                 create: {
