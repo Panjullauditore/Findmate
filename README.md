@@ -13,7 +13,7 @@
 | **Styling** | Tailwind CSS v4 (Oxide Engine) |
 | **Komponen UI** | Shadcn/UI, Radix UI, Lucide Icons |
 | **Animasi** | Framer Motion |
-| **Database** | PostgreSQL (Prisma Accelerate) |
+| **Database** | PostgreSQL (Neon Cloud) |
 | **ORM** | Prisma Client |
 | **Autentikasi** | NextAuth.js v5 (Auth.js) — Credentials + Google OAuth |
 | **Real-Time** | Pusher (WebSocket) |
@@ -90,7 +90,7 @@ findmate/
 
 ### Prasyarat
 - **Node.js** v18+
-- **PostgreSQL** (menggunakan Prisma Accelerate cloud)
+- **PostgreSQL** (menggunakan Neon Cloud)
 - Akun **Pusher** (untuk real-time chat)
 - Akun **UploadThing** (untuk upload gambar)
 - Akun **Google Cloud** (untuk OAuth — opsional)
@@ -108,8 +108,8 @@ npm install
 Salin `.env.example` atau buat file `.env` dengan isi:
 
 ```env
-# Database - PostgreSQL (Prisma Accelerate)
-DATABASE_URL="prisma+postgres://accelerate.prisma-data.net/?api_key=<your-api-key>"
+# Database - PostgreSQL (Neon Cloud)
+DATABASE_URL="postgresql://neondb_owner:<password>@<ep-host>.neon.tech/neondb?sslmode=require"
 
 # NextAuth
 NEXTAUTH_URL="http://localhost:3000"
@@ -135,7 +135,7 @@ EMAIL_PASS="<app-password>"
 
 ### 3. Setup Database
 
-Proyek ini menggunakan **Prisma Accelerate** (PostgreSQL cloud). Pastikan `DATABASE_URL` sudah dikonfigurasi dengan benar.
+Proyek ini menggunakan **Neon Cloud** (PostgreSQL cloud). Pastikan `DATABASE_URL` sudah dikonfigurasi dengan benar.
 
 ```bash
 # Sinkronkan schema ke database
@@ -175,7 +175,7 @@ Buka [http://localhost:3000](http://localhost:3000) di browser.
 
 ## 🗃️ Database
 
-Proyek ini menggunakan **PostgreSQL** (via Prisma Accelerate) dengan **Prisma ORM** sebagai query builder.
+Proyek ini menggunakan **PostgreSQL** (via Neon Cloud) dengan **Prisma ORM** sebagai query builder.
 
 ### Model Utama
 - **User** — Data pengguna, profil, dan status

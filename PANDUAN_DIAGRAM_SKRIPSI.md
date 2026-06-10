@@ -59,7 +59,7 @@ Tabel di bawah ini menjelaskan daftar spesifikasi kebutuhan non-fungsional (Non-
 | 1 | SRS-FM-NF-01 | Pengiriman pesan di global chat dan private chat harus memiliki latensi di bawah 1 detik (menggunakan WebSocket Pusher). |
 | 2 | SRS-FM-NF-02 | Sandi pengguna harus dienkripsi menggunakan algoritma hashing satu arah yang aman (`bcrypt`) sebelum disimpan di database. |
 | 3 | SRS-FM-NF-03 | Sesi autentikasi harus dikelola dengan aman menggunakan JSON Web Token (JWT) yang disimpan dalam cookie terenkripsi (`httpOnly`). |
-| 4 | SRS-FM-NF-04 | Sistem harus dibangun di atas arsitektur serverless (Next.js App Router) dan dideploy ke Vercel dengan koneksi database PostgreSQL terkelola (Supabase) untuk memastikan responsivitas yang tinggi. |
+| 4 | SRS-FM-NF-04 | Sistem harus dibangun di atas arsitektur serverless (Next.js App Router) dan dideploy ke Vercel dengan koneksi database PostgreSQL terkelola (Neon Cloud) untuk memastikan responsivitas yang tinggi. |
 | 5 | SRS-FM-NF-05 | Antarmuka pengguna (UI) wajib menggunakan prinsip desain responsif (TailwindCSS & Shadcn UI) agar dapat diakses dengan baik melalui perangkat desktop maupun mobile. |
 | 6 | SRS-FM-NF-06 | File gambar yang diupload ke UploadThing harus divalidasi tipe filenya (hanya format gambar) dan ukuran maksimal 4MB per file. |
 
@@ -311,7 +311,7 @@ Berikut adalah skenario naratif (Use Case Scenario) untuk setiap use case utama 
 | **Deskripsi** | Guest masuk ke sistem menggunakan integrasi akun Google OAuth. |
 | **Aktor** | Guest |
 | **Kondisi Awal** | Guest berada pada halaman login. |
-| **Skenario Utama** | 1. Pengguna mengeklik tombol 'Login dengan Google'.<br>2. Sistem mengarahkan pengguna ke halaman persetujuan Google OAuth.<br>3. Pengguna memilih akun Google yang akan digunakan.<br>4. Google OAuth memproses otentikasi dan mengembalikan token serta data profil (email, nama, foto) ke sistem.<br>5. Sistem mengecek di database apakah email pengguna sudah terdaftar.<br>6. Jika belum, sistem mendaftarkan pengguna baru (create user) secara otomatis.<br>7. Sistem membuat sesi JWT dan menyimpan ke cookie httpOnly.<br>8. Sistem mengalihkan pengguna ke halaman Setup Username jika login pertama kali, atau ke halaman beranda jika sudah pernah login. |
+| **Skenario Utama** | 1. Pengguna mengeklik tombol 'Login dengan Google'.<br>2. Sistem mengarahkan pengguna ke halaman persetujuan Google OAuth.<br>3. Pengguna memilih akun Google yang akan digunakan.<br>4. Google OAuth memproses otentikasi dan mengembalikan token serta data profil (email, nama, foto) ke sistem.<br>5. Sistem mengecek di database apakah email pengguna sudah terdaftar.<br>6. Jika belum, sistem mendaftarkan pengguna baru (create user) secara otomatis serta menandai email langsung sebagai terverifikasi (emailVerified diisi dengan timestamp saat ini).<br>7. Sistem membuat sesi JWT dan menyimpan ke cookie httpOnly.<br>8. Sistem mengalihkan pengguna ke halaman Setup Username jika login pertama kali, atau ke halaman beranda jika sudah pernah login. |
 | **Skenario Alternatif** | 1. Pengguna membatalkan proses otentikasi di halaman Google.<br>2. Google OAuth mengembalikan kode error pembatalan.<br>3. Sistem menampilkan pesan error bahwa masuk dengan Google dibatalkan.<br>4. ATAU jika akun Google terkait berstatus banned, sistem menampilkan pesan error pemblokiran. |
 
 ### Tabel 3.4 Use Case Scenario Verifikasi Email

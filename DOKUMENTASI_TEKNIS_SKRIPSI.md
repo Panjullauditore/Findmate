@@ -107,6 +107,11 @@ Di dalam berkas konfigurasi auth ([lib/auth.ts](file:///d:/Findmate/lib/auth.ts)
 *   `jwt`: Mengekstrak informasi dari database seperti `id`, `role`, `username`, dan `image`, lalu menyimpannya di dalam payload JWT. Callback ini juga melayani trigger update dinamis (misal, saat pengguna mengubah profil atau foto).
 *   `session`: Menyajikan data JWT terenkripsi ke sisi klien melalui React Hook `useSession` dalam bentuk objek sesi yang aman dan terstruktur.
 
+#### 3. Google OAuth & Auto-Verification
+Bagi pengguna yang melakukan autentikasi menggunakan Google OAuth:
+*   **Registrasi & Verifikasi Otomatis:** Saat pertama kali login menggunakan Google, sistem akan mendeteksi apakah email tersebut sudah terdaftar. Jika belum, sistem akan membuat record pengguna baru secara otomatis. Karena Google telah menjamin validitas email tersebut, sistem langsung mengisi kolom `emailVerified` dengan timestamp saat pendaftaran (`emailVerified: new Date()`), sehingga pengguna tidak perlu melalui proses verifikasi email SMTP manual.
+*   **Setup Username:** Setelah pendaftaran otomatis, pengguna baru akan diarahkan ke halaman `/setup-profile` untuk menentukan username unik sebelum dapat mengakses dashboard utama.
+
 ---
 
 ### B. Proteksi Rute Tingkat Server (Route Protection)
