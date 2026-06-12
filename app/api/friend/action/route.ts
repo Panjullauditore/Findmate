@@ -27,10 +27,17 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: false, message: "Request not found" }, { status: 404 });
     }
 
-    const updated = await prisma.friendRequest.update({
-      where: { id: requestId },
-      data: { status: action },
-    });
+    let updated;
+    if (action === "REJECTED") {
+      updated = await prisma.friendRequest.delete({
+        where: { id: requestId },
+      });
+    } else {
+      updated = await prisma.friendRequest.update({
+        where: { id: requestId },
+        data: { status: action },
+      });
+    }
 
     // Notify sender based on action
     if (action === "ACCEPTED") {
