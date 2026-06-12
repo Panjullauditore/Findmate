@@ -69,7 +69,7 @@ export default function NotificationsPage() {
     resetNotifications();
   });
 
-  const handleAction = async (requestId: string, action: "ACCEPTED" | "REJECTED") => {
+  const handleAction = async (requestId: string, action: "ACCEPTED" | "REJECTED", senderUsername?: string) => {
     try {
       const res = await fetch("/api/friend/action", {
         method: "POST",
@@ -82,7 +82,13 @@ export default function NotificationsPage() {
         toast.success(`Friend request ${actionText}!`);
         // Update live alerts
         setLiveAlerts((prev) => [
-          { message: `You ${actionText} a friend request.`, type: "ACTION", time: new Date() },
+          {
+            message: senderUsername
+              ? `You ${actionText} ${senderUsername}'s friend request.`
+              : `You ${actionText} a friend request.`,
+            type: "ACTION",
+            time: new Date(),
+          },
           ...prev.slice(0, 9),
         ]);
         resetNotifications();
@@ -162,10 +168,10 @@ export default function NotificationsPage() {
                     </div>
                   </div>
                   <div className="flex gap-2">
-                    <Button size="icon" variant="default" className="h-8 w-8 rounded-full" onClick={() => handleAction(req.id, "ACCEPTED")}>
+                    <Button size="icon" variant="default" className="h-8 w-8 rounded-full" onClick={() => handleAction(req.id, "ACCEPTED", req.sender.username)}>
                       <Check className="h-4 w-4" />
                     </Button>
-                    <Button size="icon" variant="outline" className="h-8 w-8 rounded-full hover:bg-destructive hover:text-white" onClick={() => handleAction(req.id, "REJECTED")}>
+                    <Button size="icon" variant="outline" className="h-8 w-8 rounded-full hover:bg-destructive hover:text-white" onClick={() => handleAction(req.id, "REJECTED", req.sender.username)}>
                       <X className="h-4 w-4" />
                     </Button>
                   </div>

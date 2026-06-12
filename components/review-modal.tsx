@@ -89,7 +89,11 @@ export function ReviewModal({ reviewedId, reviewedName }: ReviewModalProps) {
         <div className="grid gap-4 py-4">
           <div className="flex flex-col gap-2">
             <label className="text-sm font-medium">Game Played</label>
-            <Select value={gameId} onValueChange={(val) => setGameId(val || "")}>
+            <Select 
+              value={gameId} 
+              onValueChange={(val) => setGameId(val || "")}
+              items={games.map((g: any) => ({ label: g.name, value: g.id }))}
+            >
               <SelectTrigger>
                 <SelectValue placeholder="Select the game you played together" />
               </SelectTrigger>

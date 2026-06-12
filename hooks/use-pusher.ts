@@ -40,8 +40,7 @@ export function usePusherNotifications(userId: string, onNewNotification: (notif
 
     return () => {
       channel.unbind("new-notification", handler);
-      pusherClient.unsubscribe(channelName);
-      console.log(`[Pusher] Unsubscribed from channel: ${channelName}`);
+      console.log(`[Pusher] Unbound listener from channel: ${channelName}`);
     };
   }, [userId]);
 }

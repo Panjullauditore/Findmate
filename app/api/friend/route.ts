@@ -50,3 +50,45 @@ export async function POST(req: Request) {
     return NextResponse.json({ success: false, message: "Internal server error" }, { status: 500 });
   }
 }
+
+// Remove a friend relationship
+export async function DELETE(req: Request) {
+  try {
+    const session = await auth();
+    if (!session || !session.user) {
+      return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
+    }
+
+    const { searchParams } = new URL(req.url);
+    const friendId = searchParams.get("friendId");
+
+    if (!friendId) {
+      return NextResponse.json({ success: false, message: "friendId is required" }, { status: 400 });
+    }
+
+    const userId = session.user.id as string;
+
+    // Delete any FriendRequest relation between userId and friendId (ACCEPTED or pending)
+    await prisma.friendRequest.deleteMany({
+      where: {
+        OR: [
+          { senderId: userId, receiverId: friendId },
+          { senderId: friendId, receiverId: userId },
+        ],
+      },
+    });
+
+    // Notify the other user that friendship was ended
+    await pusherServer.trigger(`user-${friendId}`, "new-notification", {
+      type: "FRIEND_REMOVED",
+      message: `${session.user.username} removed you from their friends list.`,
+      data: { removerId: userId },
+    });
+
+    return NextResponse.json({ success: true, message: "Friend removed successfully" });
+  } catch (error) {
+    console.error("Remove friend error:", error);
+    return NextResponse.json({ success: false, message: "Internal server error" }, { status: 500 });
+  }
+}
+

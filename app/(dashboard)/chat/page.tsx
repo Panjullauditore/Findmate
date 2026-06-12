@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
 import { useQuery } from "@tanstack/react-query";
-import { usePusherChat } from "@/hooks/use-pusher";
+import { usePusherChat, usePusherNotifications } from "@/hooks/use-pusher";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -12,6 +12,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Send, User as UserIcon, MessageSquare, Smile, Trash2, Paperclip, ArrowLeft, BadgeCheck, X, Plus } from "lucide-react";
 import { ReviewModal } from "@/components/review-modal";
 import { ReportModal } from "@/components/report-modal";
+import { UnfriendModal } from "@/components/unfriend-modal";
 import EmojiPicker from "emoji-picker-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { toast } from "sonner";
@@ -64,12 +65,22 @@ function ChatContent() {
     resetChat();
   }, [resetChat]);
 
-  const { data: friendsRes, isLoading: friendsLoading } = useQuery({
+  const { data: friendsRes, isLoading: friendsLoading, refetch: refetchFriends } = useQuery({
     queryKey: ["friends"],
     queryFn: async () => {
       const res = await fetch("/api/friends");
       return res.json();
     },
+  });
+
+  usePusherNotifications(session?.user?.id as string, (notif) => {
+    if (notif.type === "FRIEND_ACCEPTED" || notif.type === "FRIEND_REQUEST" || notif.type === "FRIEND_REMOVED") {
+      refetchFriends();
+      if (notif.type === "FRIEND_REMOVED" && selectedUser?.id === notif.data?.removerId) {
+        setSelectedUser(null);
+        toast.info("This user has removed you from their friends list.");
+      }
+    }
   });
 
   const friends: User[] = friendsRes?.data || [];
@@ -186,7 +197,7 @@ function ChatContent() {
     setInputValue("");
 
     try {
-      await fetch("/api/chat", {
+      const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -194,6 +205,10 @@ function ChatContent() {
           content: newMsg.content,
         }),
       });
+      const data = await res.json();
+      if (data.success && data.data) {
+        setMessages((prev) => prev.map((m) => m.id === tempId ? data.data : m));
+      }
     } catch (error) {
       console.error("Failed to send message", error);
       // Rollback optimistic update
@@ -271,11 +286,15 @@ function ChatContent() {
           createdAt: new Date().toISOString(),
         };
         setMessages(prev => [...prev, combinedMsg]);
-        await fetch("/api/chat", {
+        const chatRes = await fetch("/api/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ receiverId: selectedUser.id, content: combinedMsg.content }),
         });
+        const data = await chatRes.json();
+        if (data.success && data.data) {
+          setMessages((prev) => prev.map((m) => m.id === tempId ? data.data : m));
+        }
       }
     } catch (error) {
       toast.error('An error occurred during upload');
@@ -386,6 +405,16 @@ function ChatContent() {
                     <ReviewModal reviewedId={selectedUser.id} reviewedName={selectedUser.username} />
                   </>
                 )}
+                {friends.some(f => f.id === selectedUser.id) && (
+                  <UnfriendModal
+                    friendId={selectedUser.id}
+                    friendName={selectedUser.username}
+                    onUnfriendSuccess={() => {
+                      refetchFriends();
+                      setSelectedUser(null);
+                    }}
+                  />
+                )}
               </div>
             </CardHeader>
             <CardContent className="flex-1 p-3 md:p-4 flex flex-col overflow-hidden min-h-0 relative">
@@ -416,8 +445,8 @@ function ChatContent() {
                           </div>
                         )}
                         <div
-                          className={`flex items-center gap-2 group max-w-[85%] md:max-w-[70%] ${
-                            isMine ? "ml-auto flex-row" : "mr-auto flex-row-reverse"
+                          className={`flex items-center gap-2 group w-fit max-w-[85%] md:max-w-[70%] ${
+                            isMine ? "ml-auto flex-row" : "mr-auto flex-row"
                           }`}
                         >
                           {isMine && !msg.isDeleted && (Date.now() - new Date(msg.createdAt).getTime() <= 3 * 60 * 1000) && (
@@ -485,7 +514,7 @@ function ChatContent() {
                                       ? "bg-muted/50 text-muted-foreground italic"
                                       : isMine
                                         ? "bg-zinc-800 border border-zinc-700 text-zinc-100 rounded-tr-sm"
-                                        : "bg-zinc-800 border border-zinc-700 text-zinc-100 rounded-tl-sm"
+                                        : "bg-muted border border-border/50 text-foreground rounded-tl-sm"
                                   }`}
                                 >
                                   {!isMine && selectedUser?.role === "ADMIN" && <DarkMatterBorder isRight={false} />}
