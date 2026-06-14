@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Gamepad2, Search, Bell, User, LayoutDashboard, Globe, LogIn, Menu, LifeBuoy } from "lucide-react";
+import { Gamepad2, Search, Bell, User, LayoutDashboard, Globe, LogIn, Menu, LifeBuoy, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
 import { NotificationNavItem } from "@/components/notification-nav";
@@ -64,13 +64,6 @@ export function MobileNav({ isGuest, username, email, adminId }: MobileNavProps)
             <>
               <ChatNavItem isGuest={true} />
               <NotificationNavItem isGuest={true} />
-              <Link href="/login?callbackUrl=/profile">
-                <Button variant="ghost" className={`w-full justify-start ${pathname === '/profile' ? 'bg-muted text-foreground' : 'text-muted-foreground/50 hover:text-foreground'}`}>
-                  <User className="mr-3 h-5 w-5" />
-                  Profile
-                  <span className="ml-auto text-[10px] bg-muted px-1.5 py-0.5 rounded">Login</span>
-                </Button>
-              </Link>
               <Link href={`/login?callbackUrl=${encodeURIComponent(`/chat?user=${adminId}&isSupport=true`)}`}>
                 <Button variant="ghost" className="w-full justify-start text-amber-500/70 hover:text-amber-500 hover:bg-amber-500/10">
                    <LifeBuoy className="mr-3 h-5 w-5" />
@@ -82,12 +75,6 @@ export function MobileNav({ isGuest, username, email, adminId }: MobileNavProps)
             <>
               <ChatNavItem isGuest={false} />
               <NotificationNavItem isGuest={false} />
-              <Link href="/profile">
-                <Button variant="ghost" className={`w-full justify-start ${pathname === '/profile' ? 'bg-muted text-foreground' : 'text-muted-foreground hover:text-foreground'}`}>
-                  <User className="mr-3 h-5 w-5" />
-                  Profile
-                </Button>
-              </Link>
               <div className="pt-4 mt-2 border-t border-border/50">
                 <Link href={`/chat?user=${adminId}&isSupport=true`}>
                   <Button variant="ghost" className="w-full justify-start text-amber-500 hover:text-amber-600 hover:bg-amber-500/10">
@@ -110,7 +97,7 @@ export function MobileNav({ isGuest, username, email, adminId }: MobileNavProps)
             </Link>
           ) : (
             <>
-              <div className="flex items-center gap-3 px-3 py-2">
+              <Link href="/profile" className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-muted/50 transition-colors group">
                 <div className="h-10 w-10 rounded-full bg-primary/20 flex items-center justify-center font-bold text-primary shrink-0">
                   {username?.charAt(0).toUpperCase() || "?"}
                 </div>
@@ -118,7 +105,8 @@ export function MobileNav({ isGuest, username, email, adminId }: MobileNavProps)
                   <p className="text-sm font-medium truncate">{username}</p>
                   <p className="text-xs text-muted-foreground truncate">{email}</p>
                 </div>
-              </div>
+                <Settings className="h-4 w-4 text-muted-foreground opacity-60 group-hover:opacity-100 transition-opacity shrink-0" />
+              </Link>
               <LogoutButton />
             </>
           )}

@@ -221,7 +221,7 @@ export default function ProfilePage() {
   const canChangeUsername = daysSinceChange >= 14;
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
+    <div className="p-4 md:p-8 pb-16 max-w-3xl mx-auto space-y-6">
       <div>
         <h1 className="text-3xl font-bold tracking-tight">Profile Settings</h1>
         <p className="text-muted-foreground">Manage your account details and gaming preferences.</p>
@@ -426,10 +426,10 @@ export default function ProfilePage() {
                           </Badge>
                         )}
                       </div>
-                      <div className="flex items-center gap-2 mt-1">
-                        {pref.rank && <Badge variant="secondary" className="text-[10px]">{pref.rank.name}</Badge>}
+                      <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                        {pref.rank && <Badge variant="secondary" className="text-[10px] shrink-0">{pref.rank.name}</Badge>}
                         {pref.roles.map((r) => (
-                          <Badge key={r.role.id} variant="outline" className="text-[10px]">{r.role.name}</Badge>
+                          <Badge key={r.role.id} variant="outline" className="text-[10px] shrink-0">{r.role.name}</Badge>
                         ))}
                       </div>
                     </div>

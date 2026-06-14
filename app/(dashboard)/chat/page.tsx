@@ -7,7 +7,6 @@ import { usePusherChat, usePusherNotifications } from "@/hooks/use-pusher";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Send, User as UserIcon, MessageSquare, Smile, Trash2, Paperclip, ArrowLeft, BadgeCheck, X, Plus } from "lucide-react";
 import { ReviewModal } from "@/components/review-modal";
@@ -317,13 +316,13 @@ function ChatContent() {
   };
 
   return (
-    <div className="flex h-[calc(100vh-10rem)] md:h-[calc(100vh-10rem)] min-h-[400px] gap-0 md:gap-4 max-w-6xl mx-auto">
-      {/* Friends List — hidden on mobile when chat is shown */}
-      <Card className={`${showChatOnMobile ? 'hidden md:flex' : 'flex'} w-full md:w-1/3 flex-col md:min-w-[220px] shadow-sm overflow-hidden`}>
-        <CardHeader className="py-4 border-b shrink-0">
-          <CardTitle className="text-lg">{isSupportQuery ? "Contact Admin" : "Messages"}</CardTitle>
-        </CardHeader>
-        <CardContent className="flex-1 p-0 flex flex-col overflow-hidden min-h-0">
+    <div className="flex h-[calc(100vh-4rem)] md:h-screen gap-0 md:gap-0">
+      {/* Friends List */}
+      <div className={`${showChatOnMobile ? 'hidden md:flex' : 'flex'} w-full md:w-72 lg:w-80 flex-col border-r overflow-hidden bg-background`}>
+        <div className="py-4 px-4 border-b shrink-0">
+          <h2 className="text-lg font-semibold">{isSupportQuery ? "Contact Admin" : "Messages"}</h2>
+        </div>
+        <div className="flex-1 p-0 flex flex-col overflow-hidden min-h-0">
           <ScrollArea className="flex-1 h-full">
             {isSupportQuery && !queryUser ? (
               <div className="p-4 text-center text-muted-foreground text-sm">Loading admin details...</div>
@@ -369,14 +368,14 @@ function ChatContent() {
               </div>
             )}
           </ScrollArea>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
       {/* Chat Area — hidden on mobile when friends list is shown */}
-      <Card className={`${showChatOnMobile ? 'flex' : 'hidden md:flex'} flex-1 flex-col shadow-sm overflow-hidden`}>
+      <div className={`${showChatOnMobile ? 'flex' : 'hidden md:flex'} flex-1 flex-col overflow-hidden bg-background`}>
         {selectedUser ? (
           <>
-            <CardHeader className="py-3 md:py-4 border-b flex flex-row items-center gap-3 shrink-0">
+            <div className="py-3 md:py-4 px-4 border-b flex flex-row items-center gap-3 shrink-0">
               {/* Back button for mobile */}
               <Button
                 variant="ghost"
@@ -391,7 +390,7 @@ function ChatContent() {
                 <AvatarFallback><UserIcon className="h-5 w-5" /></AvatarFallback>
               </Avatar>
               <div className="flex flex-col min-w-0">
-                <CardTitle className="text-base md:text-lg truncate flex items-center gap-1.5">
+                <h2 className="text-base md:text-lg font-semibold truncate flex items-center gap-1.5">
                   <span className={selectedUser.role === "ADMIN" ? "bg-gradient-to-r from-purple-400 via-fuchsia-300 to-purple-500 bg-clip-text text-transparent animate-text-shine" : ""}>
                     {selectedUser.username}
                   </span>
@@ -400,7 +399,7 @@ function ChatContent() {
                       <BadgeCheck className="h-5 w-5 text-white fill-blue-500" />
                     </span>
                   )}
-                </CardTitle>
+                </h2>
                 <span className="text-xs text-muted-foreground">
                   {onlineUsers.has(selectedUser.id) ? "Online" : "Offline"}
                 </span>
@@ -423,8 +422,8 @@ function ChatContent() {
                   />
                 )}
               </div>
-            </CardHeader>
-            <CardContent className="flex-1 p-3 md:p-4 flex flex-col overflow-hidden min-h-0 relative">
+            </div>
+            <div className="flex-1 p-3 md:p-4 flex flex-col overflow-hidden min-h-0 relative">
               <div 
                 ref={scrollRef} 
                 className="flex-1 overflow-y-auto space-y-4 pr-2 md:pr-4 pb-4"
@@ -651,17 +650,17 @@ function ChatContent() {
                   <Send className="h-4 w-4" />
                 </Button>
               </form>
-            </CardContent>
+            </div>
           </>
         ) : (
-          <div className="flex flex-1 items-center justify-center text-muted-foreground bg-muted/5 rounded-lg border-2 border-dashed m-4">
+          <div className="flex flex-1 items-center justify-center text-muted-foreground">
             <div className="text-center">
               <MessageSquare className="mx-auto h-12 w-12 opacity-20 mb-4" />
               <p>Select a friend to start chatting</p>
             </div>
           </div>
         )}
-      </Card>
+      </div>
     </div>
   );
 }

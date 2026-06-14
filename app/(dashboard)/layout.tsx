@@ -2,7 +2,7 @@ import Link from "next/link";
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import prisma from "@/lib/prisma";
-import { Gamepad2, Search, MessageSquare, Bell, User, LayoutDashboard, Globe, LogIn, LifeBuoy, BadgeCheck } from "lucide-react";
+import { Gamepad2, Search, MessageSquare, Bell, User, LayoutDashboard, Globe, LogIn, LifeBuoy, BadgeCheck, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LogoutButton } from "@/components/logout-button";
 import { NotificationNavItem } from "@/components/notification-nav";
@@ -81,13 +81,6 @@ export default async function DashboardLayout({
             <>
               <ChatNavItem isGuest={true} />
               <NotificationNavItem isGuest={true} />
-              <Link href="/login?callbackUrl=/profile">
-                <Button variant="ghost" className="w-full justify-start text-muted-foreground/50">
-                  <User className="mr-3 h-5 w-5" />
-                  Profile
-                  <span className="ml-auto text-[10px] bg-muted px-1.5 py-0.5 rounded">Login</span>
-                </Button>
-              </Link>
               <Link href={`/login?callbackUrl=${encodeURIComponent(`/chat?user=${adminId}&isSupport=true`)}`}>
                 <Button variant="ghost" className="w-full justify-start text-amber-500/70 hover:text-amber-500 hover:bg-amber-500/10">
                    <LifeBuoy className="mr-3 h-5 w-5" />
@@ -99,12 +92,6 @@ export default async function DashboardLayout({
             <>
               <ChatNavItem isGuest={false} />
               <NotificationNavItem isGuest={false} />
-              <Link href="/profile">
-                <Button variant="ghost" className="w-full justify-start text-muted-foreground hover:text-foreground">
-                  <User className="mr-3 h-5 w-5" />
-                  Profile
-                </Button>
-              </Link>
               <div className="pt-4 mt-2 border-t border-border/50">
                 <Link href={`/chat?user=${adminId}&isSupport=true`}>
                   <Button variant="ghost" className="w-full justify-start text-amber-500 hover:text-amber-600 hover:bg-amber-500/10">
@@ -133,8 +120,8 @@ export default async function DashboardLayout({
             </Link>
           ) : (
             <>
-              <div className="flex items-center gap-3 px-3 py-2">
-                <div className="h-10 w-10 rounded-full bg-primary/20 flex items-center justify-center font-bold text-primary">
+              <Link href="/profile" className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-muted/50 transition-colors group cursor-pointer">
+                <div className="h-10 w-10 rounded-full bg-primary/20 flex items-center justify-center font-bold text-primary shrink-0">
                   {session?.user?.username?.charAt(0).toUpperCase() || "?"}
                 </div>
                 <div className="flex-1 overflow-hidden">
@@ -153,7 +140,8 @@ export default async function DashboardLayout({
                     </>
                   )}
                 </div>
-              </div>
+                <Settings className="h-4 w-4 text-muted-foreground opacity-60 group-hover:opacity-100 transition-opacity shrink-0" />
+              </Link>
               <LogoutButton />
             </>
           )}
@@ -184,9 +172,7 @@ export default async function DashboardLayout({
         </header>
 
         <div className="flex-1 overflow-y-auto w-full bg-muted/20 dark:bg-muted/10 min-h-0">
-          <div className="p-4 md:p-8 max-w-7xl mx-auto">
-            {children}
-          </div>
+          {children}
         </div>
       </main>
     </div>

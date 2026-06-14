@@ -39,7 +39,7 @@ export default async function DashboardPage() {
   }
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto">
+    <div className="p-4 md:p-8 max-w-5xl mx-auto space-y-6">
       <div>
         <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
         <p className="text-muted-foreground">
@@ -71,7 +71,7 @@ export default async function DashboardPage() {
         </Card>
       )}
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className={`grid gap-4 md:grid-cols-2 ${isGuest ? 'lg:grid-cols-3' : ''}`}>
         <Card className="bg-primary/5 border-primary/20">
           <CardHeader className="pb-2">
             <CardTitle className="text-lg">Find Teammates</CardTitle>
@@ -96,13 +96,13 @@ export default async function DashboardPage() {
             <div className="flex justify-between items-center mt-4">
               <Globe className="h-8 w-8 text-purple-500 opacity-50" />
               <Link href="/global-chat">
-                <Button variant="secondary">Join Chat</Button>
+                <Button>Join Chat</Button>
               </Link>
             </div>
           </CardContent>
         </Card>
 
-        {isGuest ? (
+        {isGuest && (
           <Card className="border-dashed">
             <CardHeader className="pb-2">
               <CardTitle className="text-lg text-muted-foreground">Profile Setup</CardTitle>
@@ -113,21 +113,6 @@ export default async function DashboardPage() {
                 <Gamepad2 className="h-8 w-8 text-muted-foreground opacity-30" />
                 <Link href="/login?callbackUrl=/profile">
                   <Button variant="outline" disabled>Requires Login</Button>
-                </Link>
-              </div>
-            </CardContent>
-          </Card>
-        ) : (
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-lg">Profile Setup</CardTitle>
-              <CardDescription>Update your gaming preferences</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="flex justify-between items-center mt-4">
-                <Gamepad2 className="h-8 w-8 text-muted-foreground opacity-50" />
-                <Link href="/profile">
-                  <Button variant="outline">Edit Profile</Button>
                 </Link>
               </div>
             </CardContent>
