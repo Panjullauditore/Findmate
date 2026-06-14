@@ -32,7 +32,7 @@
 - **Profil Pengguna** — Foto profil, bio, preferensi game, status online
 - **Pencarian Teammate** — Filter berdasarkan game, rank, role, waktu bermain, dan rating
 - **Permintaan Pertemanan** — Kirim/terima/tolak permintaan
-- **Chat Privat** — Pesan real-time antar pengguna
+- **Chat Privat** — Pesan real-time antar pengguna dengan fitur kirim gambar hingga 5 file sekaligus dan caption teks.
 - **Chat Global** — Ruang obrolan publik untuk semua pengguna
 - **Review & Rating** — Beri ulasan dan rating setelah bermain bersama
 - **Laporan Pengguna** — Laporkan pelanggaran
@@ -41,7 +41,7 @@
 - **Dashboard Statistik** — Ringkasan data pengguna, game, dan laporan
 - **Manajemen Pengguna** — Ban/unban, lihat detail pengguna
 - **Manajemen Laporan** — Review, resolve, atau dismiss laporan
-- **Live Chat Support** — Inbox pesan dari pengguna
+- **Live Chat Support** — Sistem inbox untuk obrolan langsung dengan pengguna (mendukung penerimaan multi-gambar dengan penataan grid).
 - **Moderasi Chat Global** — Hapus pesan yang melanggar
 - **Admin Branding** — Efek visual khusus (animasi teks gradien bercahaya & *dark matter border*) untuk identitas admin
 

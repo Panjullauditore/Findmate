@@ -24,7 +24,7 @@ export const ourFileRouter = {
   chatImage: f({
     image: {
       maxFileSize: "8MB",
-      maxFileCount: 3,
+      maxFileCount: 5,
     },
   })
     .middleware(async () => {

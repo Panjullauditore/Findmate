@@ -317,7 +317,7 @@ Sistem mengintegrasikan cloud storage **UploadThing** dengan protokol keamanan i
 ### B. Konfigurasi FileRouter ([core.ts](file:///d:/Findmate/app/api/uploadthing/core.ts))
 Pembatasan berkas dilakukan di tingkat server API menggunakan tipe data statis:
 *   **Route `profileImage`:** Membatasi unggahan berkas gambar dengan ukuran maksimal 4MB dan jumlah maksimal 1 berkas.
-*   **Route `chatImage`:** Membatasi unggahan berkas gambar dalam chat dengan batas ukuran 8MB dan maksimal 3 berkas secara simultan.
+*   **Route `chatImage`:** Membatasi unggahan berkas gambar dalam chat dengan batas ukuran 8MB dan maksimal 5 berkas secara simultan.
 *   **Middleware Protection:** Setiap route memanggil `middleware` asinkron untuk mengecek otentikasi server session. Jika session kosong, proses unggah langsung dibatalkan sebelum berkas sempat dikirim ke cloud:
     ```typescript
     .middleware(async () => {
