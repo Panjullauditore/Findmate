@@ -71,9 +71,9 @@ export function MobileNav({ isGuest, username, email, adminId }: MobileNavProps)
                   <span className="ml-auto text-[10px] bg-muted px-1.5 py-0.5 rounded">Login</span>
                 </Button>
               </Link>
-              <Link href={`/login?callbackUrl=/chat?user=${adminId}`}>
+              <Link href={`/login?callbackUrl=${encodeURIComponent(`/chat?user=${adminId}&isSupport=true`)}`}>
                 <Button variant="ghost" className="w-full justify-start text-amber-500/70 hover:text-amber-500 hover:bg-amber-500/10">
-                  <LifeBuoy className="mr-3 h-5 w-5" />
+                   <LifeBuoy className="mr-3 h-5 w-5" />
                   Contact Admin
                 </Button>
               </Link>
@@ -89,7 +89,7 @@ export function MobileNav({ isGuest, username, email, adminId }: MobileNavProps)
                 </Button>
               </Link>
               <div className="pt-4 mt-2 border-t border-border/50">
-                <Link href={`/chat?user=${adminId}`}>
+                <Link href={`/chat?user=${adminId}&isSupport=true`}>
                   <Button variant="ghost" className="w-full justify-start text-amber-500 hover:text-amber-600 hover:bg-amber-500/10">
                     <LifeBuoy className="mr-3 h-5 w-5" />
                     Contact Admin

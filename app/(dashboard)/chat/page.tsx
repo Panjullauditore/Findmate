@@ -45,6 +45,7 @@ interface Message {
 function ChatContent() {
   const searchParams = useSearchParams();
   const userIdQuery = searchParams.get("user");
+  const isSupportQuery = searchParams.get("isSupport") === "true";
   const { data: session } = useSession();
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -98,9 +99,11 @@ function ChatContent() {
 
   // Combine friends and query user
   const queryUser = queryUserRes?.data;
-  const displayFriends = [...friends];
+  const displayFriends = isSupportQuery
+    ? (queryUser ? [queryUser] : [])
+    : [...friends];
   
-  if (queryUser && !displayFriends.some(f => f.id === queryUser.id)) {
+  if (!isSupportQuery && queryUser && !displayFriends.some(f => f.id === queryUser.id)) {
     displayFriends.unshift(queryUser); // Add query user to top of the list
   }
 
@@ -318,14 +321,18 @@ function ChatContent() {
       {/* Friends List — hidden on mobile when chat is shown */}
       <Card className={`${showChatOnMobile ? 'hidden md:flex' : 'flex'} w-full md:w-1/3 flex-col md:min-w-[220px] shadow-sm overflow-hidden`}>
         <CardHeader className="py-4 border-b shrink-0">
-          <CardTitle className="text-lg">Messages</CardTitle>
+          <CardTitle className="text-lg">{isSupportQuery ? "Contact Admin" : "Messages"}</CardTitle>
         </CardHeader>
         <CardContent className="flex-1 p-0 flex flex-col overflow-hidden min-h-0">
           <ScrollArea className="flex-1 h-full">
-            {friendsLoading ? (
+            {isSupportQuery && !queryUser ? (
+              <div className="p-4 text-center text-muted-foreground text-sm">Loading admin details...</div>
+            ) : !isSupportQuery && friendsLoading ? (
               <div className="p-4 text-center text-muted-foreground text-sm">Loading...</div>
-            ) : friends.length === 0 ? (
-              <div className="p-4 text-center text-muted-foreground text-sm">No friends yet. Add players from the Find page!</div>
+            ) : displayFriends.length === 0 ? (
+              <div className="p-4 text-center text-muted-foreground text-sm">
+                {isSupportQuery ? "Admin details not found." : "No friends yet. Add players from the Find page!"}
+              </div>
             ) : (
               <div className="flex flex-col">
                 {displayFriends.map((friend) => (

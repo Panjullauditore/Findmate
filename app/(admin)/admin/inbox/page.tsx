@@ -359,26 +359,65 @@ function AdminInboxContent() {
                             </Button>
                           )}
                           <div className={`flex flex-col ${isMine ? "items-end" : "items-start"}`}>
-                            <div
-                              className={`px-3 md:px-4 py-2 rounded-2xl ${
-                                msg.isDeleted
-                                  ? "bg-muted/50 text-muted-foreground italic"
-                                  : isMine
-                                    ? "bg-primary text-primary-foreground rounded-tr-sm"
-                                    : "bg-muted rounded-tl-sm"
-                              }`}
-                            >
-                              {msg.content.startsWith("![image](") && msg.content.endsWith(")") ? (
-                                <img 
-                                  src={msg.content.slice(9, -1)} 
-                                  alt="Uploaded Image" 
-                                  className="max-w-[180px] sm:max-w-[250px] md:max-w-[300px] rounded-lg cursor-pointer hover:opacity-90 transition-opacity border bg-background" 
-                                  onClick={() => window.open(msg.content.slice(9, -1), '_blank')} 
-                                />
-                              ) : (
-                                <p className="text-sm break-words">{msg.content}</p>
-                              )}
-                            </div>
+                            {(() => {
+                              // Parse combined image+caption messages
+                              const lines = msg.content.split('\n');
+                              const imageUrls: string[] = [];
+                              const textLines: string[] = [];
+                              lines.forEach(line => {
+                                const match = line.match(/^!\[image\]\((.+?)\)$/);
+                                if (match) imageUrls.push(match[1]);
+                                else if (line.trim()) textLines.push(line);
+                              });
+                              const captionText = textLines.join('\n');
+
+                              if (imageUrls.length > 0) {
+                                return (
+                                  <div
+                                    className={`rounded-2xl max-w-[260px] sm:max-w-[300px] md:max-w-[340px] ${
+                                      msg.isDeleted
+                                        ? "bg-muted/50 text-muted-foreground italic p-3"
+                                        : isMine
+                                          ? "bg-primary text-primary-foreground rounded-tr-sm"
+                                          : "bg-muted rounded-tl-sm"
+                                    }`}
+                                  >
+                                    <div className={`p-1.5 ${imageUrls.length > 1 ? 'grid grid-cols-2 gap-1.5' : ''}`}>
+                                      {imageUrls.map((url, i) => (
+                                        <img
+                                          key={i}
+                                          src={url}
+                                          alt="Uploaded"
+                                          className={`rounded-xl cursor-pointer hover:opacity-90 transition-opacity object-cover w-full ${
+                                            imageUrls.length === 1 ? 'max-h-[280px]'
+                                            : imageUrls.length === 3 && i === 0 ? 'col-span-2 max-h-[180px]'
+                                            : 'max-h-[140px]'
+                                          }`}
+                                          onClick={() => window.open(url, '_blank')}
+                                        />
+                                      ))}
+                                    </div>
+                                    {captionText && (
+                                      <p className={`text-sm break-words px-3 py-2 ${isMine ? "text-right" : ""}`}>{captionText}</p>
+                                    )}
+                                  </div>
+                                );
+                              }
+
+                              return (
+                                <div
+                                  className={`px-3 md:px-4 py-2 rounded-2xl ${
+                                    msg.isDeleted
+                                      ? "bg-muted/50 text-muted-foreground italic"
+                                      : isMine
+                                        ? "bg-primary text-primary-foreground rounded-tr-sm"
+                                        : "bg-muted rounded-tl-sm"
+                                  }`}
+                                >
+                                  <p className="text-sm break-words">{msg.content}</p>
+                                </div>
+                              );
+                            })()}
                             <span className="text-[10px] text-muted-foreground mt-1 px-1">
                               {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                             </span>
