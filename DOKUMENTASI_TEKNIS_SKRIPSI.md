@@ -66,10 +66,15 @@ Visual FindMate dirancang dengan nuansa premium guna meningkatkan daya tarik int
 *   **CSS Animations & Keyframes:** Implementasi efek teks bersinar (*text shine*) menggunakan properti `@keyframes textShine` di dalam file global CSS. Animasi ini mengubah posisi gradasi latar belakang secara linear, menciptakan transisi gradien warna ungu-fuchsia yang mengalir.
 *   **Diferensiasi Peran (Role Branding):** Pengguna dengan peran `ADMIN` memiliki indikator visual khusus untuk menegaskan otoritas mereka. Ini meliputi badge verifikasi biru di samping nama, warna gradasi teks admin, serta efek border bercahaya (*dark matter glow*) pada gelembung pesan.
 *   **Optimasi Hardware-Accelerated:** Seluruh animasi transisi dan hover memanfaatkan akselerasi perangkat keras (GPU) dengan membatasi manipulasi properti CSS pada `transform` dan `opacity` saja. Hal ini mencegah terjadinya *reflow* dan *repaint* yang lambat di peramban.
+*   **Responsive User Profile Preview (Conditional Dialog):** Penggunaan component `HoverCard` bawaan Radix/Base UI disesuaikan secara dinamis. Pada layar desktop (lebar layar >= 768px), profil pengguna lain ditampilkan dalam bentuk popover melayang menggunakan trigger hover kursor mouse. Sementara pada perangkat mobile (lebar layar < 768px), sistem secara otomatis mengubah perenderan komponen pemicu menjadi modal `Dialog` terpusat yang diaktifkan dengan sekali ketukan (tap) menggunakan properti `nativeButton={false}` untuk menjamin kecocokan semantik aksesibilitas DOM.
+*   **Collapsible Game Filters on Mobile:** Form pencarian rekan mabar yang kompleks di halaman `/find` disembunyikan di dalam laci modal collapsible (`Dialog` drawer) pada tampilan mobile. Drawer ini diposisikan tepat di tengah layar dengan ukuran dinamis (`max-w-sm w-[calc(100%-2rem)]`) untuk menjaga agar interface pencarian tetap rapi, ringkas, dan bebas dari distorsi elemen layar terpotong.
+*   **Fullscreen Chatroom Layout:** Halaman chatroom privat maupun global chat dirancang dengan layout full-screen (tanpa menggunakan container box shadow / card border) untuk memaksimalkan area pembacaan teks obrolan pada layar handphone yang sempit.
+*   **Bottom Safe Area Padding (`pb-16`):** Menambahkan padding bawah statis di halaman profile settings untuk mengeliminasi bentrokan tumpang tindih (*clipping*) tombol penting (seperti tombol Danger Zone - "Delete Account") dengan indicator Next.js dev badge maupun bar menu browser mobile.
+*   **Dinamisasi Preferensi Game Awal:** Ketika halaman `/find` pertama kali dimuat oleh pengguna terotentikasi, filter pencarian secara otomatis diatur mengikuti game preference utama (`isMainGame`) milik user tersebut, mereduksi interaksi tap berulang yang tidak diperlukan.
 
 ---
 
-## 2. Sistem Keamanan, Autentikasi & Verifikasi
+## 3. Sistem Keamanan, Autentikasi & Verifikasi
 
 Aplikasi ini menerapkan pertahanan berlapis untuk melindungi data pengguna dan mengontrol hak akses.
 
@@ -257,9 +262,59 @@ Kueri menggunakan operator relasional `some` untuk melakukan pencarian silang pa
 Manajemen state di dalam FindMate dipisah secara modular untuk mengoptimalkan efisiensi komputasi klien.
 
 ### A. Zustand (Client State)
-Zustand digunakan untuk memelihara status antarmuka lokal yang persisten dan sinkronisasi reaktif berlatas belakang WebSocket.
+Zustand digunakan untuk memelihara status antarmuka lokal yang persisten dan sinkronisasi reaktif berlatas belakang WebSocket. Zustand dipilih karena kinerjanya yang tinggi, boilerplate minimal, dan tidak memicu render ulang komponen React yang tidak terpengaruh oleh state yang berubah (selective rendering).
 
-*(Detail implementasi kode `usePresenceStore` dan `useFilterStore` beserta analisis alur datanya terdokumentasi lengkap di sub-bab sebelumnya).*
+#### 1. Manajemen Kehadiran Online (`usePresenceStore`)
+Store ini berfungsi melacak ID pengguna yang sedang online secara real-time di seluruh aplikasi. State diwakili menggunakan tipe data ES6 `Set<string>` untuk memastikan pencarian data dengan kompleksitas waktu konstan $O(1)$:
+```typescript
+interface PresenceState {
+  onlineUsers: Set<string>;
+  setOnlineUsers: (users: string[]) => void;
+  addOnlineUser: (userId: string) => void;
+  removeOnlineUser: (userId: string) => void;
+}
+
+export const usePresenceStore = create<PresenceState>((set) => ({
+  onlineUsers: new Set(),
+  setOnlineUsers: (users) => set({ onlineUsers: new Set(users) }),
+  addOnlineUser: (userId) => 
+    set((state) => {
+      const newSet = new Set(state.onlineUsers);
+      newSet.add(userId);
+      return { onlineUsers: newSet };
+    }),
+  removeOnlineUser: (userId) => 
+    set((state) => {
+      const newSet = new Set(state.onlineUsers);
+      newSet.delete(userId);
+      return { onlineUsers: newSet };
+    }),
+}));
+```
+*Analisis Alur Data:*
+*   Saat pertama kali koneksi WebSocket terhubung, server Pusher mengirimkan event kehadiran `presence-findmate`. Callback handler langsung memicu `setOnlineUsers`.
+*   Ketika pengguna lain masuk (`member_added`) atau keluar (`member_removed`), pusher listener memanggil `addOnlineUser` atau `removeOnlineUser` secara reaktif untuk merubah state global.
+
+#### 2. Penyimpanan Kriteria Pencarian Teman (`useFilterStore`)
+Store ini digunakan untuk mengikat form filter pencarian rekan mabar pada halaman `/find` secara global, sehingga kriteria pencarian tidak hilang ketika user berpindah halaman sementara (misal masuk ke halaman room chat):
+```typescript
+interface FilterState {
+  gameId: string | null;
+  rankId: string | null;
+  roleIds: string[];
+  playTime: [number, number]; // [jam_mulai, jam_selesai]
+  minRating: number;
+  
+  setGameId: (id: string | null) => void;
+  setRankId: (id: string | null) => void;
+  toggleRole: (id: string) => void;
+  setPlayTime: (time: [number, number]) => void;
+  setMinRating: (rating: number) => void;
+  reset: () => void;
+}
+```
+*   Fungsi `setGameId` secara otomatis me-reset pilihan `rankId` dan `roleIds` menjadi kosong untuk mencegah bentrokan kriteria pencarian antar game yang berbeda (misalnya role Valorant tidak sengaja terbawa saat memilih Dota 2).
+*   State `gameId` ini juga diinisialisasi secara dinamis dengan preference utama milik user saat pertama kali halaman mabar dimuat untuk menghemat langkah input.
 
 ---
 

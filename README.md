@@ -29,12 +29,13 @@
 
 ### 👤 User
 - **Registrasi & Login** — Email/Password dengan verifikasi email, atau Google OAuth
-- **Profil Pengguna** — Foto profil, bio, preferensi game, status online
-- **Pencarian Teammate** — Filter berdasarkan game, rank, role, waktu bermain, dan rating
+- **Profil Pengguna** — Foto profil, bio, preferensi game, status online, area navigasi pengaturan profile clean dengan bottom safe area padding
+- **Pencarian Teammate** — Filter berdasarkan game, rank, role, waktu bermain, dan rating. Filter game otomatis mengikuti preference utama user, serta disembunyikan dalam Dialog collapsible yang compact untuk mobile
 - **Permintaan Pertemanan** — Kirim/terima/tolak permintaan
-- **Chat Privat** — Pesan real-time antar pengguna dengan fitur kirim gambar hingga 5 file sekaligus dan caption teks.
-- **Chat Global** — Ruang obrolan publik untuk semua pengguna
-- **Review & Rating** — Beri ulasan dan rating setelah bermain bersama
+- **Chat Privat** — Pesan real-time antar pengguna dengan fitur kirim gambar hingga 5 file sekaligus, caption teks, dan layout chatroom full-screen
+- **Chat Global** — Ruang obrolan publik untuk semua pengguna dengan layout full-screen
+- **Preview Profil Responsif** — Tap avatar user lain di chat untuk melihat profil dalam modal Dialog di mobile, atau hover di desktop (HoverCard)
+- **Review & Rating** — Beri ulasan dan rating reputasi setelah bermain bersama
 - **Laporan Pengguna** — Laporkan pelanggaran
 
 ### 🛡️ Admin

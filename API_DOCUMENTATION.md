@@ -248,6 +248,61 @@ Melihat detail profil publik milik pengguna lain.
     }
     ```
   * **404 Not Found:** Pengguna tidak ditemukan.
+  
+### 2.6 Rekomendasi Pemain (Teammate Recommendations)
+Mengambil daftar rekomendasi pemain mabar berdasarkan preferensi game milik pengguna saat ini. 
+
+* **URL:** `/api/users/recommendations`
+* **Method:** `GET`
+* **Auth Required:** No (jika guest, mengembalikan pemain terpopuler berdasarkan rating rata-rata)
+* **Response:**
+  * **200 OK (Logged-in dengan preferensi game):**
+    ```json
+    {
+      "success": true,
+      "data": [
+        {
+          "id": "user_id",
+          "username": "gamer_expert",
+          "image": "...",
+          "bio": "Apex Legends professional",
+          "totalRating": 5.0,
+          "totalMatches": 12,
+          "preferences": [
+            {
+              "game": { "id": "g1", "name": "Apex Legends" },
+              "rank": { "id": "r1", "name": "Diamond" }
+            }
+          ]
+        }
+      ],
+      "type": "recommended",
+      "mainGame": "game_cuid_here"
+    }
+    ```
+  * **200 OK (Guest atau Logged-in tanpa preferensi game):**
+    ```json
+    {
+      "success": true,
+      "data": [
+        {
+          "id": "user_id",
+          "username": "popular_gamer",
+          "image": "...",
+          "bio": "Popular player",
+          "totalRating": 4.9,
+          "totalMatches": 35,
+          "preferences": [
+            {
+              "game": { "id": "g1", "name": "Valorant" },
+              "rank": { "id": "r2", "name": "Ascendant" }
+            }
+          ]
+        }
+      ],
+      "type": "popular"
+    }
+    ```
 
 ---
 
@@ -500,7 +555,7 @@ Project ini menggunakan library **UploadThing** untuk penanganan file upload sec
   2. **`chatImage`**
      * **Deskripsi:** Pengunggahan gambar untuk dikirimkan melalui chat pribadi.
      * **Batasan Ukuran File:** Maksimal 8 MB.
-     * **Batasan Jumlah File:** Maksimal 3 file sekaligus per unggahan.
+     * **Batasan Jumlah File:** Maksimal 5 file sekaligus per unggahan.
      * **Tipe File:** Image (`image`).
 
 ---
@@ -596,3 +651,48 @@ Mengelola status pemblokiran dan penghapusan pengguna di sistem.
     * **Request Body:** `{ "userId": "user_id", "isBanned": true }`
   * **`DELETE`**: Menghapus akun pengguna secara paksa.
     * **Request Body:** `{ "userId": "user_id" }` (Admin tidak dapat menghapus dirinya sendiri atau admin lain).
+
+### 8.6 Live Chat Support (Admin Inbox)
+Mengelola obrolan bantuan masuk dari para pengguna reguler.
+
+* **Endpoints:**
+  1. **`GET /api/admin/inbox/users`**
+     * **Deskripsi:** Mengambil semua pengguna unik yang telah memulai chat obrolan bantuan dengan admin.
+     * **Response (200 OK):**
+       ```json
+       {
+         "success": true,
+         "data": [
+           {
+             "id": "user_id_1",
+             "username": "gamer_help_needed",
+             "image": "...",
+             "isOnline": true,
+             "role": "USER"
+           }
+         ]
+       }
+       ```
+  2. **`GET /api/admin/inbox/count`**
+     * **Deskripsi:** Mengambil jumlah pesan bantuan baru yang belum dibaca (`isRead: false`) oleh admin.
+     * **Response (200 OK):**
+       ```json
+       {
+         "success": true,
+         "data": 3
+       }
+       ```
+  3. **`POST /api/admin/inbox/read`**
+     * **Deskripsi:** Menandai seluruh pesan bantuan dari pengguna tertentu sebagai telah dibaca (`isRead: true`).
+     * **Request Body:**
+       ```json
+       {
+         "senderId": "user_id_1"
+       }
+       ```
+     * **Response (200 OK):**
+       ```json
+       {
+         "success": true
+       }
+       ```

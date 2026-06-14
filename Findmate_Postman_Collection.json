@@ -373,6 +373,24 @@
 						}
 					},
 					"response": []
+				},
+				{
+					"name": "Ambil Rekomendasi Pemain",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/users/recommendations",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"recommendations"
+							]
+						}
+					},
+					"response": []
 				}
 			]
 		},
