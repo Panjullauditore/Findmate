@@ -8,6 +8,7 @@ import { LogoutButton } from "@/components/logout-button";
 import { NotificationNavItem } from "@/components/notification-nav";
 import { ChatNavItem } from "@/components/chat-nav";
 import { MobileNav } from "@/components/mobile-nav";
+import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { PresenceProvider } from "@/components/presence-provider";
@@ -49,7 +50,7 @@ export default async function DashboardLayout({
       <aside className="hidden md:flex w-64 flex-col border-r bg-muted/20">
         <div className="h-16 flex items-center px-6 border-b">
           <Link className="flex items-center gap-2" href="/dashboard">
-            <Gamepad2 className="h-6 w-6 text-primary" />
+            <Logo size={24} className="h-6 w-6" />
             <span className="font-bold text-xl tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-primary to-purple-500">
               FindMate
             </span>
@@ -172,7 +173,7 @@ export default async function DashboardLayout({
             />
           </div>
           <Link className="flex items-center gap-2 absolute left-1/2 -translate-x-1/2" href="/dashboard">
-            <Gamepad2 className="h-6 w-6 text-primary" />
+            <Logo size={24} className="h-6 w-6" />
             <span className="font-bold text-lg tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-primary to-purple-500">
               FindMate
             </span>

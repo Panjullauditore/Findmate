@@ -6,6 +6,7 @@ import { LogoutButton } from "@/components/logout-button";
 import { AdminReportNav } from "@/components/admin-report-nav";
 import { AdminInboxNav } from "@/components/admin-inbox-nav";
 import { AdminMobileNav } from "@/components/admin-mobile-nav";
+import { Logo } from "@/components/logo";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const session = await auth();
@@ -20,7 +21,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <aside className="hidden md:flex w-64 bg-background border-r flex-col shrink-0">
         <div className="h-16 flex items-center px-6 border-b">
           <Link className="flex items-center gap-2" href="/admin">
-            <Gamepad2 className="h-6 w-6 text-destructive" />
+            <Logo size={24} className="h-6 w-6" />
             <span className="font-bold text-xl tracking-tight text-destructive">
               Admin Panel
             </span>
@@ -78,7 +79,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             />
           </div>
           <Link className="flex items-center gap-2 absolute left-1/2 -translate-x-1/2" href="/admin">
-            <Gamepad2 className="h-6 w-6 text-destructive" />
+            <Logo size={24} className="h-6 w-6" />
             <span className="font-bold text-lg tracking-tight text-destructive">
               Admin
             </span>

@@ -8,6 +8,7 @@ import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/s
 import { NotificationNavItem } from "@/components/notification-nav";
 import { ChatNavItem } from "@/components/chat-nav";
 import { LogoutButton } from "@/components/logout-button";
+import { Logo } from "@/components/logo";
 
 interface MobileNavProps {
   isGuest: boolean;
@@ -33,7 +34,7 @@ export function MobileNav({ isGuest, username, email, adminId }: MobileNavProps)
         <SheetTitle className="sr-only">Navigation Menu</SheetTitle>
         <div className="h-16 flex items-center px-6 border-b">
           <Link className="flex items-center gap-2" href="/dashboard">
-            <Gamepad2 className="h-6 w-6 text-primary" />
+            <Logo size={24} className="h-6 w-6" />
             <span className="font-bold text-xl tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-primary to-purple-500">
               FindMate
             </span>

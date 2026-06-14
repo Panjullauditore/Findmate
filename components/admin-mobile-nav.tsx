@@ -8,6 +8,7 @@ import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/s
 import { AdminReportNav } from "@/components/admin-report-nav";
 import { AdminInboxNav } from "@/components/admin-inbox-nav";
 import { LogoutButton } from "@/components/logout-button";
+import { Logo } from "@/components/logo";
 
 interface AdminMobileNavProps {
   username: string;
@@ -34,7 +35,7 @@ export function AdminMobileNav({ username, email }: AdminMobileNavProps) {
         <SheetTitle className="sr-only">Admin Navigation Menu</SheetTitle>
         <div className="h-16 flex items-center px-6 border-b">
           <Link className="flex items-center gap-2" href="/admin">
-            <Gamepad2 className="h-6 w-6 text-destructive" />
+            <Logo size={24} className="h-6 w-6" />
             <span className="font-bold text-xl tracking-tight text-destructive">
               Admin Panel
             </span>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Gamepad2, Users, Trophy, MessageSquare } from "lucide-react";
 import { Particles } from "@/components/reactbits/particles";
+import { Logo } from "@/components/logo";
 
 export default function Home() {
   return (
@@ -9,7 +10,7 @@ export default function Home() {
       {/* Navbar */}
       <header className="px-4 sm:px-6 lg:px-14 h-16 sm:h-20 flex items-center border-b sticky top-0 bg-background/80 backdrop-blur-md z-50">
         <Link className="flex items-center justify-center" href="#">
-          <Gamepad2 className="h-7 w-7 sm:h-8 sm:w-8 text-primary" />
+          <Logo size={32} className="h-7 w-7 sm:h-8 sm:w-8" />
           <span className="ml-2 text-xl sm:text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-purple-500">
             FindMate
           </span>
