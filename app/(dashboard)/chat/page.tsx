@@ -229,11 +229,11 @@ function ChatContent() {
       return;
     }
 
-    const remaining = 3 - previewImages.length;
+    const remaining = 5 - previewImages.length;
     const toAdd = imageFiles.slice(0, remaining);
 
     if (imageFiles.length > remaining) {
-      toast.error(`Maximum 3 images. Only ${remaining} more can be added.`);
+      toast.error(`Maximum 5 images. Only ${remaining} more can be added.`);
     }
 
     const newPreviews = toAdd.map(file => ({
@@ -578,7 +578,7 @@ function ChatContent() {
 
                   {/* Add more + Caption + Send */}
                   <div className="px-4 py-3 border-t flex gap-2 items-center">
-                    {previewImages.length < 3 && (
+                    {previewImages.length < 5 && (
                       <>
                         <input type="file" accept="image/*" multiple className="hidden" ref={addMoreInputRef} onChange={handleImageUpload} />
                         <Button
