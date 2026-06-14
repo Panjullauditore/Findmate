@@ -12,6 +12,9 @@ import { auth } from "@/lib/auth";
 export const metadata: Metadata = {
   title: "FindMate | Gaming Community",
   description: "Find your perfect gaming duo based on rank, schedule, and playstyle.",
+  // verification: {
+  //   google: "KODE_VERIFIKASI_GOOGLE_ANDA",
+  // },
 };
 
 export default async function RootLayout({
