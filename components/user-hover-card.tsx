@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -27,6 +27,7 @@ export function UserHoverCard({ userId, username, image, role, children }: UserH
   const [isOpen, setIsOpen] = useState(false);
   const [showConfirmBan, setShowConfirmBan] = useState(false);
   const [isBanning, setIsBanning] = useState(false);
+  const queryClient = useQueryClient();
 
   const { data: profileRes, isLoading } = useQuery({
     queryKey: ["public-profile", userId],
@@ -65,7 +66,7 @@ export function UserHoverCard({ userId, username, image, role, children }: UserH
 
   const handleAddFriend = async () => {
     try {
-      const res = await fetch("/api/friends/request", {
+      const res = await fetch("/api/friend", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ receiverId: userId }),
@@ -73,6 +74,7 @@ export function UserHoverCard({ userId, username, image, role, children }: UserH
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || "Failed to add friend");
       toast.success("Friend request sent!");
+      queryClient.invalidateQueries({ queryKey: ["public-profile", userId] });
     } catch (error: any) {
       toast.error(error.message);
     }
@@ -184,31 +186,59 @@ export function UserHoverCard({ userId, username, image, role, children }: UserH
         </div>
 
         {/* Actions */}
-        {!isMe && !isTargetAdmin && (
+        {!isMe && (!isTargetAdmin || currentUserIsAdmin) && (
           <div className="flex gap-2 mt-4 pt-4 border-t border-zinc-800/50">
             {currentUserIsAdmin ? (
-              <Button 
-                onClick={() => setShowConfirmBan(true)} 
-                variant="destructive"
-                className="flex-1 font-medium border-0"
-                disabled={isBanning}
-              >
-                <Ban className="h-4 w-4 mr-2" /> {isBanning ? "Banning..." : "Ban User"}
-              </Button>
+              <>
+                <Button 
+                  onClick={() => setShowConfirmBan(true)} 
+                  variant="destructive"
+                  className="flex-1 font-medium border-0"
+                  disabled={isBanning}
+                >
+                  <Ban className="h-4 w-4 mr-2" /> {isBanning ? "Banning..." : "Ban User"}
+                </Button>
+                <Link 
+                  href={`/admin/inbox?user=${userId}`} 
+                  className="flex-1 inline-flex items-center justify-center rounded-md text-sm h-10 px-4 py-2 bg-zinc-800 hover:bg-zinc-700 text-zinc-100 font-medium border-0"
+                >
+                  <MessageSquare className="h-4 w-4 mr-2" /> Chat
+                </Link>
+              </>
             ) : (
-              <Button 
-                onClick={handleAddFriend} 
-                className="flex-1 bg-[#a855f7] hover:bg-[#9333ea] text-white font-medium border-0"
-              >
-                <UserPlus className="h-4 w-4 mr-2" /> Add
-              </Button>
+              <>
+                {profile.friendshipStatus === "ACCEPTED" ? (
+                  <>
+                    <Button 
+                      disabled
+                      className="flex-1 bg-zinc-850 text-zinc-400 font-medium border border-zinc-800 cursor-not-allowed opacity-80"
+                    >
+                      Friends
+                    </Button>
+                    <Link 
+                      href={`/chat?user=${userId}`} 
+                      className="flex-1 inline-flex items-center justify-center rounded-md text-sm h-10 px-4 py-2 bg-[#a855f7] hover:bg-[#9333ea] text-white font-medium border-0"
+                    >
+                      <MessageSquare className="h-4 w-4 mr-2" /> Chat
+                    </Link>
+                  </>
+                ) : profile.friendshipStatus === "PENDING" ? (
+                  <Button 
+                    disabled
+                    className="flex-1 bg-zinc-850 text-zinc-400 font-medium border border-zinc-800 cursor-not-allowed opacity-80"
+                  >
+                    Pending
+                  </Button>
+                ) : (
+                  <Button 
+                    onClick={handleAddFriend} 
+                    className="flex-1 bg-[#a855f7] hover:bg-[#9333ea] text-white font-medium border-0"
+                  >
+                    <UserPlus className="h-4 w-4 mr-2" /> Add
+                  </Button>
+                )}
+              </>
             )}
-            <Link 
-              href={currentUserIsAdmin ? `/admin/inbox?user=${userId}` : `/chat?user=${userId}`} 
-              className="flex-1 inline-flex items-center justify-center rounded-md text-sm h-10 px-4 py-2 bg-zinc-800 hover:bg-zinc-700 text-zinc-100 font-medium border-0"
-            >
-              <MessageSquare className="h-4 w-4 mr-2" /> Chat
-            </Link>
           </div>
         )}
         <ConfirmDialog

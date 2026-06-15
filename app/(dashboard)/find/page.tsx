@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useFilterStore } from "@/store/filterStore";
 import { GameWithDetails, UserCard } from "@/types";
 import { Button } from "@/components/ui/button";
@@ -349,6 +349,7 @@ function UserCardComponent({
   const pref = user.preferences.find((p) => p.game.id === gameId);
   const router = useRouter();
   const [adding, setAdding] = useState(false);
+  const queryClient = useQueryClient();
   const onlineUsers = usePresenceStore((s) => s.onlineUsers);
   const isOnline = onlineUsers.has(user.id);
 
@@ -367,6 +368,7 @@ function UserCardComponent({
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || "Failed");
       toast.success(`Friend request sent to ${user.username}!`);
+      queryClient.invalidateQueries({ queryKey: ["users"] });
     } catch (error: any) {
       toast.error(error.message || "Failed to send request");
     } finally {
@@ -379,7 +381,7 @@ function UserCardComponent({
       router.push("/login?callbackUrl=/chat");
       return;
     }
-    router.push("/chat");
+    router.push(`/chat?user=${user.id}`);
   };
 
   return (
@@ -451,18 +453,35 @@ function UserCardComponent({
           <Button className="w-full flex-1" variant="outline" disabled>
             This is You
           </Button>
-        ) : (
+        ) : isGuest ? (
           <>
-            <Button className="w-full sm:flex-1" variant="default" onClick={handleAdd} disabled={adding}>
-              {isGuest ? (
-                <><LogIn className="h-4 w-4 mr-2" />Login to Add</>
-              ) : (
-                <><UserPlus className="h-4 w-4 mr-2" />Add</>
-              )}
+            <Button className="w-full sm:flex-1" variant="default" onClick={handleAdd}>
+              <LogIn className="h-4 w-4 mr-2" />Login to Add
             </Button>
             <Button className="w-full sm:flex-1" variant="outline" onClick={handleChat}>
               <MessageSquare className="h-4 w-4 mr-2" /> Chat
             </Button>
+          </>
+        ) : (
+          <>
+            {user.friendshipStatus === "ACCEPTED" ? (
+              <>
+                <Button className="w-full sm:flex-1" variant="outline" disabled>
+                  Friends
+                </Button>
+                <Button className="w-full sm:flex-1 bg-[#a855f7] hover:bg-[#9333ea] text-white border-0" onClick={handleChat}>
+                  <MessageSquare className="h-4 w-4 mr-2" /> Chat
+                </Button>
+              </>
+            ) : user.friendshipStatus === "PENDING" ? (
+              <Button className="w-full flex-1" variant="outline" disabled>
+                Pending
+              </Button>
+            ) : (
+              <Button className="w-full flex-1" variant="default" onClick={handleAdd} disabled={adding}>
+                <UserPlus className="h-4 w-4 mr-2" /> {adding ? "Adding..." : "Add"}
+              </Button>
+            )}
           </>
         )}
       </CardFooter>

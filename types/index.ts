@@ -19,6 +19,7 @@ export type UserCard = {
   totalMatches: number;
   isOnline: boolean;
   lastSeen: Date;
+  friendshipStatus?: string | null;
   preferences: {
     game: { id: string; name: string; slug: string; icon: string | null };
     rank: { id: string; name: string; tierLevel: number; icon: string | null } | null;

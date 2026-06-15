@@ -103,8 +103,37 @@ function ChatContent() {
     : [...friends];
   
   if (!isSupportQuery && queryUser && !displayFriends.some(f => f.id === queryUser.id)) {
-    displayFriends.unshift(queryUser); // Add query user to top of the list
+    const isFriend = friends.some(f => f.id === queryUser.id);
+    const isTargetAdmin = queryUser.role === "ADMIN";
+    const isMeAdmin = session?.user?.role === "ADMIN";
+    if (isFriend || isTargetAdmin || isMeAdmin) {
+      displayFriends.unshift(queryUser); // Add query user to top of the list
+    }
   }
+
+  // Validate friendship access for direct URL navigation
+  useEffect(() => {
+    if (userIdQuery && queryUserRes && !friendsLoading) {
+      const targetUser = queryUserRes.data;
+      if (!targetUser) return;
+
+      const isFriend = friends.some(f => f.id === userIdQuery);
+      const isTargetAdmin = targetUser.role === "ADMIN";
+      const isMeAdmin = session?.user?.role === "ADMIN";
+
+      if (!isFriend && !isTargetAdmin && !isMeAdmin && !isSupportQuery) {
+        toast.error("You can only chat with users who are your friends.");
+        
+        // Remove 'user' search parameter from URL
+        const url = new URL(window.location.href);
+        url.searchParams.delete("user");
+        window.history.replaceState({}, "", url.pathname + url.search);
+        
+        setSelectedUser(null);
+        setShowChatOnMobile(false);
+      }
+    }
+  }, [userIdQuery, queryUserRes, friendsLoading, friends, session, isSupportQuery]);
 
   // Auto-select query user on mount or when data loads
   useEffect(() => {

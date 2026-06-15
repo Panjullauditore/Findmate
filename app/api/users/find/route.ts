@@ -63,8 +63,31 @@ export async function GET(req: Request) {
       orderBy: { lastSeen: "desc" },
     });
 
+    // Fetch friendship relations for current user
+    let friendships: Record<string, string> = {};
+    if (currentUserId) {
+      const friendRequests = await prisma.friendRequest.findMany({
+        where: {
+          OR: [
+            { senderId: currentUserId },
+            { receiverId: currentUserId }
+          ]
+        },
+        select: {
+          senderId: true,
+          receiverId: true,
+          status: true
+        }
+      });
+      friendRequests.forEach((fr) => {
+        const otherUserId = fr.senderId === currentUserId ? fr.receiverId : fr.senderId;
+        friendships[otherUserId] = fr.status; // 'PENDING', 'ACCEPTED', 'REJECTED'
+      });
+    }
+
     const mappedUsers = users.map((u: any) => ({
       ...u,
+      friendshipStatus: friendships[u.id] || null,
       preferences: u.preferences.map((p: any) => ({
         game: p.game,
         rank: p.rank,

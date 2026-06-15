@@ -18,6 +18,39 @@ export async function POST(req: Request) {
 
     const senderId = session.user.id as string;
 
+    // Verify friendship status or if either user is an admin
+    const sender = await prisma.user.findUnique({
+      where: { id: senderId },
+      select: { role: true },
+    });
+    const receiver = await prisma.user.findUnique({
+      where: { id: receiverId },
+      select: { role: true },
+    });
+
+    if (!receiver) {
+      return NextResponse.json({ success: false, message: "Receiver not found" }, { status: 404 });
+    }
+
+    const isSupportOrAdmin = sender?.role === "ADMIN" || receiver?.role === "ADMIN";
+
+    if (!isSupportOrAdmin) {
+      const friendship = await prisma.friendRequest.findFirst({
+        where: {
+          OR: [
+            { senderId, receiverId, status: "ACCEPTED" },
+            { senderId: receiverId, receiverId: senderId, status: "ACCEPTED" },
+          ],
+        },
+      });
+      if (!friendship) {
+        return NextResponse.json(
+          { success: false, message: "You must be friends with this user to send messages." },
+          { status: 403 }
+        );
+      }
+    }
+
     const message = await prisma.message.create({
       data: {
         senderId,
@@ -42,10 +75,6 @@ export async function POST(req: Request) {
     });
 
     // If the receiver is an admin, also trigger admin-inbox for the bubble notification
-    const receiver = await prisma.user.findUnique({
-      where: { id: receiverId },
-      select: { role: true },
-    });
     if (receiver?.role === "ADMIN") {
       await pusherServer.trigger("admin-inbox", "new-message", {
         type: "new-support-message",
@@ -77,6 +106,39 @@ export async function GET(req: Request) {
     }
 
     const userId = session.user.id as string;
+
+    // Verify friendship status or if either user is an admin
+    const sender = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { role: true },
+    });
+    const peer = await prisma.user.findUnique({
+      where: { id: peerId },
+      select: { role: true },
+    });
+
+    if (!peer) {
+      return NextResponse.json({ success: false, message: "Peer not found" }, { status: 404 });
+    }
+
+    const isSupportOrAdmin = sender?.role === "ADMIN" || peer?.role === "ADMIN";
+
+    if (!isSupportOrAdmin) {
+      const friendship = await prisma.friendRequest.findFirst({
+        where: {
+          OR: [
+            { senderId: userId, receiverId: peerId, status: "ACCEPTED" },
+            { senderId: peerId, receiverId: userId, status: "ACCEPTED" },
+          ],
+        },
+      });
+      if (!friendship) {
+        return NextResponse.json(
+          { success: false, message: "You must be friends with this user to view messages." },
+          { status: 403 }
+        );
+      }
+    }
 
     const messages = await prisma.message.findMany({
       where: {
