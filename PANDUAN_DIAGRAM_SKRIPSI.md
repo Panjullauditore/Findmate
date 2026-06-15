@@ -455,7 +455,7 @@ Berikut adalah skenario naratif (Use Case Scenario) untuk setiap use case utama 
 | **Aktor** | User |
 | **Kondisi Awal** | User sedang berada di ruang percakapan chat pribadi dengan temannya. |
 | **Skenario Utama** | 1. Pengguna mengetik pesan teks pada input obrolan.<br>2. Pengguna mengeklik 'Kirim' atau menekan Enter.<br>3. Sistem mengirim pesan teks ke API chat.<br>4. Sistem menyimpan pesan ke database dengan status belum dibaca.<br>5. Sistem memicu event Pusher ke saluran chat terkait.<br>6. Pesan langsung muncul di layar penerima secara real-time. |
-| **Skenario Alternatif** | 1. Input pesan kosong.<br>2. Sistem menonaktifkan tombol kirim dan tidak memproses pesan. |
+| **Skenario Alternatif** | 1. Input pesan kosong.<br>2. Sistem menonaktifkan tombol kirim dan tidak memproses pesan.<br>3. ATAU jika pengirim dan penerima belum berteman (status 'ACCEPTED') dan tidak ada yang berstatus ADMIN, sistem menolak pengiriman dan mengembalikan error 403 Forbidden. |
 
 ### Tabel 3.17 Use Case Scenario Mengirim Gambar di Chat
 | Nama | Deskripsi |

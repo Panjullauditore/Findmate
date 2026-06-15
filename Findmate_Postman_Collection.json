@@ -178,6 +178,7 @@
 					"request": {
 						"method": "GET",
 						"header": [],
+						"description": "Mencari pengguna lain berdasarkan game, rank, role, atau teks. Mengembalikan 'friendshipStatus' ('PENDING', 'ACCEPTED', atau null) untuk memetakan hubungan pertemanan dengan user saat ini.",
 						"url": {
 							"raw": "{{baseUrl}}/users/find?gameId=game_cuid_here&minRating=4&search=gamer",
 							"host": [
@@ -353,6 +354,7 @@
 					"request": {
 						"method": "GET",
 						"header": [],
+						"description": "Melihat detail profil publik milik pengguna lain, lengkap dengan preferensi game dan 'friendshipStatus' antara pengguna saat ini dengan target.",
 						"url": {
 							"raw": "{{baseUrl}}/users/:id/public-profile",
 							"host": [
@@ -402,6 +404,7 @@
 					"request": {
 						"method": "POST",
 						"header": [],
+						"description": "Mengirim pesan chat langsung. Hanya diperbolehkan jika kedua user sudah berteman (status 'ACCEPTED') atau salah satunya adalah ADMIN. Mengembalikan 403 jika belum berteman.",
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"receiverId\": \"target_user_cuid\",\n  \"content\": \"Halo bro, mabar yuk!\"\n}",
@@ -428,6 +431,7 @@
 					"request": {
 						"method": "GET",
 						"header": [],
+						"description": "Mengambil 100 riwayat percakapan terakhir. Hanya diperbolehkan jika kedua user sudah berteman (status 'ACCEPTED') atau salah satunya adalah ADMIN. Mengembalikan 403 jika belum berteman.",
 						"url": {
 							"raw": "{{baseUrl}}/chat?peerId=peer_user_cuid_here",
 							"host": [

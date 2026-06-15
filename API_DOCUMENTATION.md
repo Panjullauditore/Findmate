@@ -128,6 +128,7 @@ Mencari pengguna lain berdasarkan kecocokan game, rank, role, atau pencarian tek
           "totalMatches": 24,
           "isOnline": true,
           "lastSeen": "2026-06-07T12:00:00.000Z",
+          "friendshipStatus": "PENDING", // PENDING, ACCEPTED, atau null
           "preferences": [
             {
               "game": { "id": "g1", "name": "Apex Legends", "slug": "apex" },
@@ -237,6 +238,7 @@ Melihat detail profil publik milik pengguna lain.
         "bio": "Hello world",
         "totalRating": 4.8,
         "totalMatches": 42,
+        "friendshipStatus": "ACCEPTED", // PENDING, ACCEPTED, atau null
         "preferences": [
           {
             "id": "pref_id",
@@ -314,6 +316,8 @@ Mengirim dan mengambil pesan antar dua pengguna.
 * **URL:** `/api/chat`
 * **Methods:** `GET`, `POST`
 * **Auth Required:** Yes
+* **Ketentuan Keamanan / Pertemanan:**
+  > ⚠️ **Penting:** Endpoint ini memverifikasi hubungan pertemanan di database. Pengguna biasa hanya dapat mengirim (`POST`) dan melihat (`GET`) pesan jika status pertemanan mereka adalah `ACCEPTED` (atau jika salah satunya berstatus `ADMIN` untuk chat bantuan support). Jika belum berteman, API mengembalikan kode status **`403 Forbidden`**.
 * **Request & Response:**
   * **`GET`**: Mengambil 100 riwayat percakapan terakhir.
     * **Query Parameter:** `peerId` (ID Pengguna tujuan) - Wajib.

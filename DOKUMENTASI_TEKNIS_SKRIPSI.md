@@ -135,6 +135,14 @@ Untuk mencegah pendaftaran bot, registrasi membutuhkan verifikasi alamat email.
 
 ---
 
+### D. Proteksi Akses Chat Berbasis Hubungan Pertemanan
+Untuk meminimalisir spam dan menjamin kenyamanan pengguna, FindMate menerapkan aturan bahwa pengguna biasa hanya diperbolehkan melakukan obrolan pribadi (Direct Message) jika status hubungan pertemanan mereka adalah `ACCEPTED`. Filter keamanan ini diterapkan pada:
+*   **API Level (`/api/chat` GET & POST):** Server memverifikasi apakah kedua pengguna berteman atau salah satunya berstatus `ADMIN`. Jika tidak terpenuhi, server mengembalikan status `403 Forbidden`.
+*   **Page Level (`/chat` Page):** Validasi di tingkat klien mendeteksi ID parameter URL dan secara dinamis menghentikan navigasi serta mengarahkan kembali pengguna yang tidak berteman ke daftar utama dengan pemberitahuan toast peringatan.
+*   **UI Level:** Tombol **Chat** dinonaktifkan atau disembunyikan jika status pertemanan belum disetujui (ACCEPTED).
+
+---
+
 ## 4. Komunikasi Real-Time (Pusher Architecture)
 
 FindMate memanfaatkan arsitektur *event-driven* berbasis WebSocket melalui layanan **Pusher** untuk menyalurkan informasi obrolan dan notifikasi secara langsung tanpa tundaan.
