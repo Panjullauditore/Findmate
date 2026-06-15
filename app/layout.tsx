@@ -8,6 +8,7 @@ import { GlobalPusher } from "@/components/global-pusher";
 const outfit = Outfit({ subsets: ["latin"] });
 
 import { auth } from "@/lib/auth";
+import { MaintenanceProvider } from "@/components/maintenance-provider";
 
 export const metadata: Metadata = {
   title: "FindMate | Gaming Community",
@@ -23,6 +24,8 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const session = await auth();
+  const isMaintenance = process.env.NEXT_PUBLIC_MAINTENANCE_MODE === "true";
+  const isAdmin = session?.user?.role === "ADMIN";
 
   return (
     <html
@@ -38,7 +41,9 @@ export default async function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          {children}
+          <MaintenanceProvider isMaintenance={isMaintenance} isAdmin={isAdmin}>
+            {children}
+          </MaintenanceProvider>
           <Toaster />
           <GlobalPusher />
         </Providers>
@@ -46,3 +51,4 @@ export default async function RootLayout({
     </html>
   );
 }
+
