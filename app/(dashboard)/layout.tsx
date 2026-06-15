@@ -5,13 +5,12 @@ import prisma from "@/lib/prisma";
 import { Gamepad2, Search, MessageSquare, Bell, User, LayoutDashboard, Globe, LogIn, LifeBuoy, BadgeCheck, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LogoutButton } from "@/components/logout-button";
-import { NotificationNavItem } from "@/components/notification-nav";
-import { ChatNavItem } from "@/components/chat-nav";
 import { MobileNav } from "@/components/mobile-nav";
 import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { PresenceProvider } from "@/components/presence-provider";
+import { PlayerDesktopNav } from "@/components/player-desktop-nav";
 
 export default async function DashboardLayout({
   children,
@@ -56,53 +55,7 @@ export default async function DashboardLayout({
             </span>
           </Link>
         </div>
-        <nav className="flex-1 overflow-y-auto py-4 px-3 space-y-1">
-          <Link href="/dashboard">
-            <Button variant="ghost" className="w-full justify-start text-muted-foreground hover:text-foreground">
-              <LayoutDashboard className="mr-3 h-5 w-5" />
-              Dashboard
-            </Button>
-          </Link>
-          <Link href="/find">
-            <Button variant="ghost" className="w-full justify-start text-muted-foreground hover:text-foreground">
-              <Search className="mr-3 h-5 w-5" />
-              Find Teammates
-            </Button>
-          </Link>
-          <Link href="/global-chat">
-            <Button variant="ghost" className="w-full justify-start text-muted-foreground hover:text-foreground">
-              <Globe className="mr-3 h-5 w-5" />
-              Global Chat
-            </Button>
-          </Link>
-
-          {/* Protected nav items - show but indicate login required for guests */}
-          {isGuest ? (
-            <>
-              <ChatNavItem isGuest={true} />
-              <NotificationNavItem isGuest={true} />
-              <Link href={`/login?callbackUrl=${encodeURIComponent(`/chat?user=${adminId}&isSupport=true`)}`}>
-                <Button variant="ghost" className="w-full justify-start text-amber-500/70 hover:text-amber-500 hover:bg-amber-500/10">
-                   <LifeBuoy className="mr-3 h-5 w-5" />
-                  Contact Admin
-                </Button>
-              </Link>
-            </>
-          ) : (
-            <>
-              <ChatNavItem isGuest={false} />
-              <NotificationNavItem isGuest={false} />
-              <div className="pt-4 mt-2 border-t border-border/50">
-                <Link href={`/chat?user=${adminId}&isSupport=true`}>
-                  <Button variant="ghost" className="w-full justify-start text-amber-500 hover:text-amber-600 hover:bg-amber-500/10">
-                    <LifeBuoy className="mr-3 h-5 w-5" />
-                    Contact Admin
-                  </Button>
-                </Link>
-              </div>
-            </>
-          )}
-        </nav>
+        <PlayerDesktopNav isGuest={isGuest} adminId={adminId} />
 
         {/* Footer: Guest vs Logged-in */}
         <div className="mt-auto pt-4 space-y-4">

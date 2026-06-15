@@ -183,22 +183,67 @@ export default function AdminGamesPage() {
   };
 
   const games: GameData[] = data?.data || [];
+  const totalActiveGames = games.filter((g) => g.isActive).length;
+  const totalRanksCount = games.reduce((acc, g) => acc + g.ranks.length, 0);
+  const totalRolesCount = games.reduce((acc, g) => acc + g.roles.length, 0);
 
   return (
-    <div className="space-y-6">
+    <div className="flex-1 overflow-y-auto p-4 md:p-8 space-y-6 bg-muted/5 dark:bg-muted/10">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <Gamepad2 className="h-7 w-7 md:h-8 md:w-8 text-primary" />
           <div>
             <h1 className="text-2xl md:text-3xl font-bold tracking-tight">Manage Games</h1>
-            <p className="text-sm md:text-base text-muted-foreground">Add, edit, or remove games from the platform.</p>
+            <p className="text-sm md:text-base text-muted-foreground">Add, configure, and manage titles available on the platform.</p>
           </div>
         </div>
         {!showCreateForm && (
-          <Button onClick={() => setShowCreateForm(true)}>
+          <Button onClick={() => setShowCreateForm(true)} className="shadow-md">
             <Plus className="h-4 w-4 mr-2" /> Add Game
           </Button>
         )}
+      </div>
+
+      {/* Stats Summary Grid */}
+      <div className="grid gap-4 sm:grid-cols-3">
+        {/* Active Games */}
+        <Card className="relative overflow-hidden transition-all duration-300 hover:shadow-[0_0_20px_rgba(168,85,247,0.1)] hover:border-purple-500/30">
+          <CardContent className="p-6 flex items-center justify-between">
+            <div className="space-y-1">
+              <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Active Games</p>
+              <h3 className="text-2xl md:text-3xl font-black text-purple-500">{totalActiveGames} / {games.length}</h3>
+            </div>
+            <div className="h-12 w-12 rounded-xl bg-purple-500/10 flex items-center justify-center text-purple-500 border border-purple-500/20 shadow-inner">
+              <Gamepad2 className="h-6 w-6" />
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Total Ranks */}
+        <Card className="relative overflow-hidden transition-all duration-300 hover:shadow-[0_0_20px_rgba(59,130,246,0.1)] hover:border-blue-500/30">
+          <CardContent className="p-6 flex items-center justify-between">
+            <div className="space-y-1">
+              <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Total Ranks Configured</p>
+              <h3 className="text-2xl md:text-3xl font-black text-blue-500">{totalRanksCount}</h3>
+            </div>
+            <div className="h-12 w-12 rounded-xl bg-blue-500/10 flex items-center justify-center text-blue-500 border border-blue-500/20 shadow-inner">
+              <Trophy className="h-6 w-6" />
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Total Roles */}
+        <Card className="relative overflow-hidden transition-all duration-300 hover:shadow-[0_0_20px_rgba(20,184,166,0.1)] hover:border-teal-500/30">
+          <CardContent className="p-6 flex items-center justify-between">
+            <div className="space-y-1">
+              <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Total Playstyles / Roles</p>
+              <h3 className="text-2xl md:text-3xl font-black text-teal-500">{totalRolesCount}</h3>
+            </div>
+            <div className="h-12 w-12 rounded-xl bg-teal-500/10 flex items-center justify-center text-teal-500 border border-teal-500/20 shadow-inner">
+              <Users className="h-6 w-6" />
+            </div>
+          </CardContent>
+        </Card>
       </div>
 
       {/* Create Game Form */}
@@ -245,99 +290,128 @@ export default function AdminGamesPage() {
       )}
 
       {/* Games List */}
-      <Card>
+      <Card className="shadow-lg border-muted/30">
         <CardHeader>
-          <CardTitle>All Games ({games.length})</CardTitle>
+          <CardTitle className="text-lg">Configured Game Titles</CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-4 md:p-6">
           {isLoading ? (
-            <div className="text-center py-10 text-muted-foreground">Loading games...</div>
+            <div className="text-center py-20 text-muted-foreground text-sm flex flex-col items-center justify-center gap-2">
+              <div className="w-8 h-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+              <span>Fetching platform games...</span>
+            </div>
           ) : games.length === 0 ? (
-            <div className="text-center py-10 text-muted-foreground">
+            <div className="text-center py-20 text-muted-foreground">
               <Gamepad2 className="mx-auto h-12 w-12 opacity-20 mb-4" />
-              No games found. Add one to get started.
+              <p className="text-sm font-semibold">No games found.</p>
+              <p className="text-xs mt-1">Add a game title to start configuring matching queues.</p>
             </div>
           ) : (
             <div className="space-y-3">
-                {games.map((game) => (
-                  <div key={game.id} className={`rounded-xl border transition-colors ${game.isActive ? "bg-muted/10" : "bg-destructive/5 border-destructive/20 opacity-70"}`}>
-                    {/* Game Header Row */}
-                    <div className="flex items-center justify-between p-3 md:p-4">
-                      <div className="flex items-center gap-3 md:gap-4 min-w-0 flex-1 cursor-pointer" onClick={() => setExpandedGame(expandedGame === game.id ? null : game.id)}>
-                        <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
-                          <Gamepad2 className="h-5 w-5 text-primary" />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <p className="font-semibold">{game.name}</p>
-                            {!game.isActive && <Badge variant="destructive" className="text-[10px]">INACTIVE</Badge>}
-                          </div>
-                          <div className="flex items-center gap-3 text-xs text-muted-foreground mt-0.5">
-                            <span className="flex items-center gap-1"><Users className="h-3 w-3" /> {game._count.preferences} players</span>
-                            <span className="flex items-center gap-1"><Trophy className="h-3 w-3" /> {game.ranks.length} ranks</span>
-                            <span>Max {game.maxTeamSize}v{game.maxTeamSize}</span>
-                          </div>
-                        </div>
-                        {expandedGame === game.id ? <ChevronUp className="h-4 w-4 text-muted-foreground shrink-0" /> : <ChevronDown className="h-4 w-4 text-muted-foreground shrink-0" />}
+              {games.map((game) => (
+                <div
+                  key={game.id}
+                  className={`rounded-xl border transition-all duration-300 ${
+                    game.isActive
+                      ? "bg-muted/10 border-border hover:shadow-[0_0_15px_rgba(168,85,247,0.12)] hover:border-purple-500/30"
+                      : "bg-destructive/5 border-destructive/20 opacity-70"
+                  }`}
+                >
+                  {/* Game Header Row */}
+                  <div className="flex items-center justify-between p-3 md:p-4">
+                    <div
+                      className="flex items-center gap-3 md:gap-4 min-w-0 flex-1 cursor-pointer"
+                      onClick={() => setExpandedGame(expandedGame === game.id ? null : game.id)}
+                    >
+                      <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 border border-primary/20">
+                        <Gamepad2 className="h-5 w-5 text-primary" />
                       </div>
-                      <div className="flex items-center gap-1 ml-2 shrink-0">
-                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => toggleActiveMutation.mutate({ id: game.id, isActive: !game.isActive })} title={game.isActive ? "Deactivate" : "Activate"}>
-                          <Power className={`h-4 w-4 ${game.isActive ? "text-green-500" : "text-muted-foreground"}`} />
-                        </Button>
-                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEditDialog(game)}>
-                          <Pencil className="h-4 w-4 text-muted-foreground" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8 text-destructive hover:bg-destructive/10"
-                          disabled={deleteMutation.isPending}
-                          onClick={() => setGameToDelete(game)}
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <p className="font-semibold text-sm md:text-base">{game.name}</p>
+                          {!game.isActive && <Badge variant="destructive" className="text-[9px] px-1 py-0 h-4">INACTIVE</Badge>}
+                        </div>
+                        <div className="flex items-center gap-3 text-xs text-muted-foreground mt-1 flex-wrap">
+                          <span className="flex items-center gap-1"><Users className="h-3.5 w-3.5" /> {game._count.preferences} players</span>
+                          <span className="flex items-center gap-1"><Trophy className="h-3.5 w-3.5" /> {game.ranks.length} ranks</span>
+                          <span>Max {game.maxTeamSize}v{game.maxTeamSize}</span>
+                        </div>
+                      </div>
+                      <div className="p-1 rounded-full hover:bg-muted/80 mr-2 shrink-0">
+                        {expandedGame === game.id ? <ChevronUp className="h-4 w-4 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 text-muted-foreground" />}
                       </div>
                     </div>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 hover:bg-muted rounded-lg"
+                        onClick={() => toggleActiveMutation.mutate({ id: game.id, isActive: !game.isActive })}
+                        title={game.isActive ? "Deactivate" : "Activate"}
+                      >
+                        <Power className={`h-4 w-4 ${game.isActive ? "text-green-500 fill-green-500/20" : "text-muted-foreground"}`} />
+                      </Button>
+                      <Button variant="ghost" size="icon" className="h-8 w-8 hover:bg-muted rounded-lg" onClick={() => openEditDialog(game)}>
+                        <Pencil className="h-4 w-4 text-muted-foreground" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 text-destructive hover:bg-destructive/10 hover:text-destructive rounded-lg"
+                        disabled={deleteMutation.isPending}
+                        onClick={() => setGameToDelete(game)}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
 
-                    {/* Expanded Details */}
-                    {expandedGame === game.id && (
-                      <div className="px-4 pb-4 pt-0 border-t bg-muted/5">
-                        <div className="grid gap-4 sm:grid-cols-2 pt-4">
-                          <div>
-                            <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2">Roles ({game.roles.length})</p>
-                            <div className="flex flex-wrap gap-1.5">
-                              {game.roles.length === 0 ? (
-                                <span className="text-xs text-muted-foreground italic">No roles defined</span>
-                              ) : (
-                                game.roles.map((role) => (
-                                  <Badge key={role.id} variant="secondary" className="text-xs">{role.name}</Badge>
-                                ))
-                              )}
-                            </div>
-                          </div>
-                          <div>
-                            <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2">Ranks ({game.ranks.length})</p>
-                            <div className="flex flex-wrap gap-1.5">
-                              {game.ranks.length === 0 ? (
-                                <span className="text-xs text-muted-foreground italic">No ranks defined</span>
-                              ) : (
-                                game.ranks.map((rank) => (
-                                  <Badge key={rank.id} variant="outline" className="text-xs">
-                                    <span className="text-muted-foreground mr-1">#{rank.tierLevel}</span> {rank.name}
-                                  </Badge>
-                                ))
-                              )}
-                            </div>
+                  {/* Expanded Details */}
+                  {expandedGame === game.id && (
+                    <div className="px-4 pb-4 pt-0 border-t border-border/40 bg-muted/[0.03] rounded-b-xl">
+                      <div className="grid gap-6 sm:grid-cols-2 pt-4">
+                        <div>
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-2 flex items-center gap-1">
+                            <span>Playstyle Roles ({game.roles.length})</span>
+                          </p>
+                          <div className="flex flex-wrap gap-1.5">
+                            {game.roles.length === 0 ? (
+                              <span className="text-xs text-muted-foreground italic">No roles defined</span>
+                            ) : (
+                              game.roles.map((role) => (
+                                <Badge key={role.id} variant="secondary" className="text-xs font-medium bg-muted/60 border border-muted/80">{role.name}</Badge>
+                              ))
+                            )}
                           </div>
                         </div>
-                        <div className="mt-3 text-xs text-muted-foreground">
-                          Slug: <code className="bg-muted px-1.5 py-0.5 rounded">{game.slug}</code> · Created: {new Date(game.createdAt).toLocaleDateString()}
+                        <div>
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-2 flex items-center gap-1">
+                            <span>Rank Hierarchy ({game.ranks.length})</span>
+                          </p>
+                          <div className="flex flex-wrap gap-1.5">
+                            {game.ranks.length === 0 ? (
+                              <span className="text-xs text-muted-foreground italic">No ranks defined</span>
+                            ) : (
+                              game.ranks.map((rank) => (
+                                <Badge key={rank.id} variant="outline" className="text-xs font-medium border-border/80 bg-background/50">
+                                  <span className="text-muted-foreground/60 font-semibold mr-1">#{rank.tierLevel}</span> {rank.name}
+                                </Badge>
+                              ))
+                            )}
+                          </div>
                         </div>
                       </div>
-                    )}
-                  </div>
-                ))}
-              </div>
+                      <div className="mt-4 pt-3 border-t border-border/30 text-xs text-muted-foreground flex items-center gap-2 flex-wrap">
+                        <span>Slug identifier:</span>
+                        <code className="bg-muted px-2 py-0.5 rounded text-[10px] border border-muted-foreground/10">{game.slug}</code>
+                        <span className="text-muted-foreground/30">•</span>
+                        <span>Configured: {new Date(game.createdAt).toLocaleDateString()}</span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
           )}
         </CardContent>
       </Card>
@@ -346,8 +420,8 @@ export default function AdminGamesPage() {
       <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>Edit Game</DialogTitle>
-            <DialogDescription>Update the game details, roles, and ranks.</DialogDescription>
+            <DialogTitle>Edit Game Configuration</DialogTitle>
+            <DialogDescription>Update the game metadata, roles, and rank hierarchy.</DialogDescription>
           </DialogHeader>
           <div className="space-y-4 pt-2">
             <div className="grid gap-4 sm:grid-cols-2">
@@ -381,6 +455,7 @@ export default function AdminGamesPage() {
           </div>
         </DialogContent>
       </Dialog>
+
       <ConfirmDialog
         isOpen={!!gameToDelete}
         onClose={() => setGameToDelete(null)}

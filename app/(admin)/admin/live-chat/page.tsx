@@ -152,26 +152,27 @@ export default function AdminLiveGlobalChatPage() {
   }, [messages]);
 
   return (
-    <div className="max-w-6xl mx-auto h-[calc(100vh-12rem)] md:h-[calc(100vh-8rem)] flex flex-col">
-      <div className="flex flex-wrap items-center gap-3 mb-4">
-        <Globe className="h-7 w-7 md:h-8 md:w-8 text-purple-500" />
+    <div className="flex flex-col h-[calc(100vh-4rem)] md:h-screen w-full bg-background">
+      {/* Header */}
+      <div className="flex flex-wrap items-center gap-3 px-4 md:px-6 py-3 border-b bg-background/80 backdrop-blur-sm shrink-0">
+        <Globe className="h-6 w-6 md:h-7 md:w-7 text-purple-500" />
         <div className="flex-1 min-w-0">
-          <h1 className="text-2xl md:text-3xl font-bold tracking-tight">Global Chat</h1>
-          <p className="text-sm md:text-base text-muted-foreground">Chat with the entire FindMate community in real-time.</p>
+          <div className="flex items-center gap-2">
+            <h1 className="text-lg md:text-xl font-bold tracking-tight">Global Chat</h1>
+            <span className="flex h-2 w-2 relative">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+            </span>
+          </div>
+          <p className="text-xs md:text-sm text-muted-foreground">Chat with the entire FindMate community in real-time.</p>
         </div>
         <Badge variant="secondary" className="shrink-0">
           {messages.length} messages
         </Badge>
       </div>
 
-      <Card className="flex-1 flex flex-col min-h-0 shadow-sm border-2">
-        <CardHeader className="py-3 border-b bg-muted/20">
-          <CardTitle className="text-sm font-medium flex items-center gap-2 text-muted-foreground">
-            <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-            Live Community Chat
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="flex-1 p-0 flex flex-col min-h-0 relative">
+      {/* Chat Area */}
+      <div className="flex-1 flex flex-col min-h-0 relative">
           {latestSystemBroadcast && (
             <div 
               className="absolute top-0 left-0 right-0 z-10 w-full bg-gradient-to-b from-amber-950/95 to-amber-900/95 shadow-[0_10px_30px_rgba(245,158,11,0.15)] border-b border-amber-500/30 backdrop-blur-md px-4 md:px-6 py-4 md:py-5 flex flex-col items-center justify-center text-center" 
@@ -399,8 +400,7 @@ export default function AdminLiveGlobalChatPage() {
               </div>
             )}
           </div>
-        </CardContent>
-      </Card>
-    </div>
+        </div>
+      </div>
   );
 }

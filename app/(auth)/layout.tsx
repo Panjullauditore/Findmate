@@ -21,7 +21,9 @@ export default function AuthLayout({
         <div className="w-full max-w-sm space-y-6">
           <div className="flex items-center justify-center lg:justify-start gap-2 mb-8">
             <Logo size={32} className="h-8 w-8" />
-            <span className="font-bold text-2xl tracking-tight">FindMate</span>
+            <span className="font-bold text-2xl tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-primary to-purple-500">
+              FindMate
+            </span>
           </div>
           {children}
         </div>

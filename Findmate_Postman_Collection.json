@@ -831,13 +831,25 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{baseUrl}}/admin/reports",
+							"raw": "{{baseUrl}}/admin/reports?status=PENDING&search=toxic",
 							"host": [
 								"{{baseUrl}}"
 							],
 							"path": [
 								"admin",
 								"reports"
+							],
+							"query": [
+								{
+									"key": "status",
+									"value": "PENDING",
+									"description": "Filter status laporan: PENDING, RESOLVED, DISMISSED (opsional)"
+								},
+								{
+									"key": "search",
+									"value": "toxic",
+									"description": "Filter teks deskripsi/alasan/pelapor/terlapor (opsional)"
+								}
 							]
 						}
 					},
@@ -911,6 +923,36 @@
 							"path": [
 								"admin",
 								"global-chat"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Ambil Riwayat Global Chat (Moderasi)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/global-chat?search=toxic&sender=gamer",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"global-chat"
+							],
+							"query": [
+								{
+									"key": "search",
+									"value": "toxic",
+									"description": "Filter kata kunci pesan (opsional)"
+								},
+								{
+									"key": "sender",
+									"value": "gamer",
+									"description": "Filter username pengirim (opsional)"
+								}
 							]
 						}
 					},

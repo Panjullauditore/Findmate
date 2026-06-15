@@ -245,16 +245,14 @@ function AdminInboxContent() {
   };
 
   return (
-    <div className="flex h-[calc(100vh-8rem)] md:h-[calc(100vh-8rem)] gap-0 md:gap-4 w-full max-w-6xl mx-auto">
+    <div className="flex h-[calc(100vh-4rem)] md:h-screen w-full bg-background">
       {/* Users List — hidden on mobile when chat is shown */}
-      <Card className={`${showChatOnMobile ? 'hidden md:flex' : 'flex'} w-full md:w-1/3 flex-col md:min-w-[220px] shadow-sm overflow-hidden`}>
-        <CardHeader className="py-4 border-b shrink-0 bg-muted/10">
-          <CardTitle className="text-lg flex items-center gap-2">
-            <MessageSquare className="h-5 w-5 text-primary" />
-            Support Inbox
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="flex-1 p-0 flex flex-col overflow-hidden min-h-0">
+      <div className={`${showChatOnMobile ? 'hidden md:flex' : 'flex'} w-full md:w-1/3 flex-col md:min-w-[240px] border-r bg-muted/5 overflow-hidden shrink-0`}>
+        <div className="py-4 px-4 border-b shrink-0 bg-background flex items-center gap-2 h-14">
+          <MessageSquare className="h-5 w-5 text-primary" />
+          <h2 className="font-semibold text-base">Support Inbox</h2>
+        </div>
+        <div className="flex-1 flex flex-col overflow-hidden min-h-0 bg-background">
           <ScrollArea className="flex-1 h-full">
             {usersLoading ? (
               <div className="p-4 text-center text-muted-foreground text-sm">Loading...</div>
@@ -288,14 +286,14 @@ function AdminInboxContent() {
               </div>
             )}
           </ScrollArea>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
       {/* Chat Area — hidden on mobile when user list is shown */}
-      <Card className={`${showChatOnMobile ? 'flex' : 'hidden md:flex'} flex-1 flex-col shadow-sm overflow-hidden`}>
+      <div className={`${showChatOnMobile ? 'flex' : 'hidden md:flex'} flex-1 flex-col overflow-hidden min-h-0 bg-background`}>
         {selectedUser ? (
           <>
-            <CardHeader className="py-3 md:py-4 border-b flex flex-row items-center gap-3 shrink-0 bg-muted/5">
+            <div className="py-3 px-4 border-b flex flex-row items-center gap-3 shrink-0 bg-background h-14">
               {/* Back button for mobile */}
               <Button
                 variant="ghost"
@@ -305,18 +303,18 @@ function AdminInboxContent() {
               >
                 <ArrowLeft className="h-5 w-5" />
               </Button>
-              <Avatar className="h-8 w-8 md:h-10 md:w-10">
+              <Avatar className="h-8 w-8">
                 <AvatarImage src={selectedUser.image || ""} />
                 <AvatarFallback><UserIcon className="h-5 w-5" /></AvatarFallback>
               </Avatar>
               <div className="flex flex-col min-w-0">
-                <CardTitle className="text-base md:text-lg truncate">{selectedUser.username}</CardTitle>
-                <span className="text-xs text-muted-foreground">
+                <h3 className="font-semibold text-sm md:text-base truncate leading-none mb-0.5">{selectedUser.username}</h3>
+                <span className="text-[10px] text-muted-foreground leading-none">
                   {onlineUsers.has(selectedUser.id) ? "Online" : "Offline"}
                 </span>
               </div>
-            </CardHeader>
-            <CardContent className="flex-1 p-3 md:p-4 flex flex-col overflow-hidden min-h-0">
+            </div>
+            <div className="flex-1 p-3 md:p-4 flex flex-col overflow-hidden min-h-0 bg-background">
               <div 
                 ref={scrollRef} 
                 className="flex-1 overflow-y-auto space-y-4 pr-2 md:pr-4 pb-4"
@@ -449,17 +447,17 @@ function AdminInboxContent() {
                   <Send className="h-4 w-4" />
                 </Button>
               </form>
-            </CardContent>
+            </div>
           </>
         ) : (
-          <div className="flex flex-1 items-center justify-center text-muted-foreground bg-muted/5 rounded-lg border-2 border-dashed m-4">
+          <div className="flex flex-1 items-center justify-center text-muted-foreground bg-muted/5">
             <div className="text-center">
               <MessageSquare className="mx-auto h-12 w-12 opacity-20 mb-4" />
-              <p>Select a user to view their report or message</p>
+              <p className="text-sm">Select a user to view their report or message</p>
             </div>
           </div>
         )}
-      </Card>
+      </div>
     </div>
   );
 }

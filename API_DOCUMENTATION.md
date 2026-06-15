@@ -591,7 +591,36 @@ Mengelola list game di platform.
   * **`DELETE`**: Menghapus game secara permanen (menghapus relasi cascade).
     * **Request Body:** `{ "id": "game_id" }`
 
-### 8.2 Hapus Permanen Pesan Global Chat (Hard Delete)
+### 8.2 Kelola Pesan Global Chat (Global Chat Moderation)
+
+#### 8.2.1 Ambil Riwayat Pesan Global dengan Filter
+Mengambil riwayat pesan global chat untuk keperluan moderasi, mendukung pencarian kata kunci dan nama pengirim.
+
+* **URL:** `/api/admin/global-chat`
+* **Method:** `GET`
+* **Query Parameters:**
+  * `search` (Opsional) - Kata kunci pesan yang ingin dicari.
+  * `sender` (Opsional) - Username dari pengirim pesan.
+* **Response (200 OK):**
+  ```json
+  {
+    "success": true,
+    "data": [
+      {
+        "id": "global_message_id",
+        "content": "Toxic words here",
+        "createdAt": "2026-06-15T12:00:00.000Z",
+        "user": {
+          "id": "user_id",
+          "username": "spammer_user",
+          "image": "..."
+        }
+      }
+    ]
+  }
+  ```
+
+#### 8.2.2 Hapus Permanen Pesan Global (Hard Delete)
 Menghapus riwayat chat global secara fisik dari database.
 
 * **URL:** `/api/admin/global-chat`
@@ -600,7 +629,9 @@ Menghapus riwayat chat global secara fisik dari database.
 * **Response (200 OK):** `{ "success": true }`
 
 ### 8.3 Kelola Laporan Pengguna (Admin Reports)
-* **`GET /api/admin/reports`**: Mengambil seluruh laporan masuk.
+* **`GET /api/admin/reports`**: Mengambil seluruh laporan masuk. Mendukung parameter query:
+  * `status` (Opsional) - Filter berdasarkan status laporan: `PENDING`, `RESOLVED`, `DISMISSED`.
+  * `search` (Opsional) - Filter berdasarkan kata kunci deskripsi alasan mabar/pengirim/terlapor.
 * **`GET /api/admin/reports/count`**: Mengambil jumlah laporan baru berstatus `PENDING`.
 * **`PATCH /api/admin/reports`**: Mengambil tindakan terhadap laporan.
   * **Request Body:**
