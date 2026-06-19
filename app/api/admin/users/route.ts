@@ -51,6 +51,8 @@ export async function PATCH(req: Request) {
       data: { isBanned },
     });
 
+    const ipAddress = req.headers.get("x-forwarded-for")?.split(",")[0] || req.headers.get("x-real-ip") || "127.0.0.1";
+
     // Log admin action
     await prisma.adminLog.create({
       data: {
@@ -59,6 +61,7 @@ export async function PATCH(req: Request) {
         targetType: "User",
         targetId: userId,
         details: { username: updated.username },
+        ipAddress,
       },
     });
 
@@ -121,6 +124,8 @@ export async function DELETE(req: Request) {
     // Delete user (cascade will handle related data)
     await prisma.user.delete({ where: { id: userId } });
 
+    const ipAddress = req.headers.get("x-forwarded-for")?.split(",")[0] || req.headers.get("x-real-ip") || "127.0.0.1";
+
     // Log admin action
     await prisma.adminLog.create({
       data: {
@@ -129,6 +134,7 @@ export async function DELETE(req: Request) {
         targetType: "User",
         targetId: userId,
         details: { username: user.username },
+        ipAddress,
       },
     });
 

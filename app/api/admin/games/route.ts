@@ -64,6 +64,8 @@ export async function POST(req: Request) {
       },
     });
 
+    const ipAddress = req.headers.get("x-forwarded-for")?.split(",")[0] || req.headers.get("x-real-ip") || "127.0.0.1";
+
     // Log admin action
     await prisma.adminLog.create({
       data: {
@@ -72,6 +74,7 @@ export async function POST(req: Request) {
         targetType: "Game",
         targetId: game.id,
         details: { name: game.name },
+        ipAddress,
       },
     });
 
@@ -137,6 +140,8 @@ export async function PATCH(req: Request) {
       },
     });
 
+    const ipAddress = req.headers.get("x-forwarded-for")?.split(",")[0] || req.headers.get("x-real-ip") || "127.0.0.1";
+
     // Log admin action
     await prisma.adminLog.create({
       data: {
@@ -145,6 +150,7 @@ export async function PATCH(req: Request) {
         targetType: "Game",
         targetId: id,
         details: { name: game.name },
+        ipAddress,
       },
     });
 
@@ -177,6 +183,8 @@ export async function DELETE(req: Request) {
     // Delete game (cascade will handle roles, ranks, preferences)
     await prisma.game.delete({ where: { id } });
 
+    const ipAddress = req.headers.get("x-forwarded-for")?.split(",")[0] || req.headers.get("x-real-ip") || "127.0.0.1";
+
     // Log admin action
     await prisma.adminLog.create({
       data: {
@@ -185,6 +193,7 @@ export async function DELETE(req: Request) {
         targetType: "Game",
         targetId: id,
         details: { name: game.name },
+        ipAddress,
       },
     });
 

@@ -17,6 +17,8 @@ export async function DELETE(req: Request) {
 
     await prisma.globalMessage.delete({ where: { id: messageId } });
 
+    const ipAddress = req.headers.get("x-forwarded-for")?.split(",")[0] || req.headers.get("x-real-ip") || "127.0.0.1";
+
     // Log action
     await prisma.adminLog.create({
       data: {
@@ -24,6 +26,7 @@ export async function DELETE(req: Request) {
         action: "DELETE_GLOBAL_MESSAGE",
         targetType: "GlobalMessage",
         targetId: messageId,
+        ipAddress,
       },
     });
 
