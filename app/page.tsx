@@ -66,9 +66,6 @@ export default function Home() {
                   </Button>
                 </Link>
               </div>
-              <Link href="/dashboard" className="text-sm text-muted-foreground hover:text-primary transition-colors underline underline-offset-4">
-                Or browse as a guest →
-              </Link>
             </div>
           </div>
         </section>
