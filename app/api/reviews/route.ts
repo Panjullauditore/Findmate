@@ -2,6 +2,9 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { pusherServer } from "@/lib/pusher-server";
+import { reviewSchema, getFirstZodError } from "@/lib/validation";
+import { sanitizeInput } from "@/lib/sanitize";
+import { rateLimit } from "@/lib/rate-limit";
 
 // Create a review for a user
 export async function POST(req: Request) {
@@ -11,13 +14,38 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
     }
 
-    const { reviewedId, gameId, rating, comment } = await req.json();
-
-    if (!reviewedId || !gameId || rating === undefined) {
-      return NextResponse.json({ success: false, message: "Missing required fields" }, { status: 400 });
+    // Rate limit: 10 reviews per user per hour
+    const { success: allowed } = rateLimit(`review:${session.user.id}`, 10, 60_000 * 60);
+    if (!allowed) {
+      return NextResponse.json(
+        { success: false, message: "Too many reviews. Please try again later." },
+        { status: 429 }
+      );
     }
 
+    const body = await req.json();
+
+    // Validate with Zod schema
+    const parsed = reviewSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { success: false, message: getFirstZodError(parsed.error) },
+        { status: 400 }
+      );
+    }
+
+    const { reviewedId, gameId, rating, comment } = parsed.data;
     const reviewerId = session.user.id as string;
+
+    // Prevent self-review
+    if (reviewerId === reviewedId) {
+      return NextResponse.json(
+        { success: false, message: "You cannot review yourself" },
+        { status: 400 }
+      );
+    }
+
+    const sanitizedComment = comment ? sanitizeInput(comment, 1000) : null;
 
     const existingReview = await prisma.review.findUnique({
       where: {
@@ -33,37 +61,44 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: false, message: "You have already reviewed this user for this game" }, { status: 409 });
     }
 
-    const review = await prisma.review.create({
-      data: {
-        reviewerId,
-        reviewedId,
-        gameId,
-        rating,
-        comment,
-      },
+    // C-4: Use $transaction for atomic rating update (prevents race condition)
+    const review = await prisma.$transaction(async (tx) => {
+      const newReview = await tx.review.create({
+        data: {
+          reviewerId,
+          reviewedId,
+          gameId,
+          rating,
+          comment: sanitizedComment,
+        },
+      });
+
+      // Aggregate directly in the transaction to prevent stale reads
+      const { _avg } = await tx.review.aggregate({
+        where: { reviewedId },
+        _avg: { rating: true },
+      });
+
+      await tx.user.update({
+        where: { id: reviewedId },
+        data: {
+          totalRating: _avg.rating ?? 0,
+        },
+      });
+
+      return newReview;
     });
 
-    // Update the reviewed user's average rating
-    const allReviews = await prisma.review.findMany({
-      where: { reviewedId },
-      select: { rating: true },
-    });
-
-    const totalRating = allReviews.reduce((acc: number, curr: any) => acc + curr.rating, 0) / allReviews.length;
-
-    await prisma.user.update({
-      where: { id: reviewedId },
-      data: {
-        totalRating,
-      },
-    });
-
-    // Trigger notification
-    await pusherServer.trigger(`user-${reviewedId}`, "new-notification", {
-      type: "REVIEW",
-      message: `${session.user.username} left a ${rating}-star review for you!`,
-      data: review,
-    });
+    // Trigger notification (outside transaction — non-critical)
+    try {
+      await pusherServer.trigger(`user-${reviewedId}`, "new-notification", {
+        type: "REVIEW",
+        message: `${session.user.username} left a ${rating}-star review for you!`,
+        data: review,
+      });
+    } catch (err) {
+      console.error("Failed to send review notification:", err);
+    }
 
     return NextResponse.json({ success: true, data: review });
   } catch (error) {
@@ -110,4 +145,3 @@ export async function GET() {
     return NextResponse.json({ success: false, message: "Internal server error" }, { status: 500 });
   }
 }
-

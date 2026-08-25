@@ -111,22 +111,22 @@ export async function PATCH(req: Request) {
       data: updateData,
     });
 
-    // If roles are provided, replace all roles
+    // If roles are provided, replace all roles (batch operation — fixes N+1)
     if (roles !== undefined) {
       await prisma.gameRole.deleteMany({ where: { gameId: id } });
-      for (const roleName of roles) {
-        await prisma.gameRole.create({
-          data: { gameId: id, name: roleName },
+      if (roles.length > 0) {
+        await prisma.gameRole.createMany({
+          data: roles.map((name: string) => ({ gameId: id, name })),
         });
       }
     }
 
-    // If ranks are provided, replace all ranks
+    // If ranks are provided, replace all ranks (batch operation — fixes N+1)
     if (ranks !== undefined) {
       await prisma.gameRank.deleteMany({ where: { gameId: id } });
-      for (let i = 0; i < ranks.length; i++) {
-        await prisma.gameRank.create({
-          data: { gameId: id, name: ranks[i], tierLevel: i + 1 },
+      if (ranks.length > 0) {
+        await prisma.gameRank.createMany({
+          data: ranks.map((name: string, i: number) => ({ gameId: id, name, tierLevel: i + 1 })),
         });
       }
     }

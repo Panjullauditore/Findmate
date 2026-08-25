@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
+import { sanitizeInput, isAllowedImageUrl } from "@/lib/sanitize";
 
 export async function GET() {
   try {
@@ -11,7 +12,6 @@ export async function GET() {
 
     const user = await prisma.user.findUnique({
       where: { id: session.user.id },
-      // @ts-ignore: Bypass TS error until Prisma regenerate works
       select: { bio: true, image: true, username: true, fullName: true, lastUsernameChangeAt: true },
     });
 
@@ -33,26 +33,47 @@ export async function POST(req: Request) {
     const body = await req.json();
     const { bio, image, username } = body;
 
-    const dataToUpdate: any = {};
-    if (bio !== undefined) dataToUpdate.bio = bio;
-    if (image !== undefined) dataToUpdate.image = image;
+    const dataToUpdate: Record<string, unknown> = {};
+
+    if (bio !== undefined) {
+      if (typeof bio !== "string") {
+        return NextResponse.json({ success: false, message: "Invalid bio" }, { status: 400 });
+      }
+      dataToUpdate.bio = sanitizeInput(bio, 500);
+    }
+
+    // M-7: Validate image URL against allowed domains
+    if (image !== undefined) {
+      if (typeof image !== "string" || !isAllowedImageUrl(image)) {
+        return NextResponse.json(
+          { success: false, message: "Invalid image URL. Must be from an allowed provider." },
+          { status: 400 }
+        );
+      }
+      dataToUpdate.image = image;
+    }
 
     if (username !== undefined) {
-      if (!username || username.trim() === "") {
+      if (!username || typeof username !== "string" || username.trim() === "") {
         return NextResponse.json({ success: false, message: "Username cannot be empty" }, { status: 400 });
+      }
+
+      // Validate username format (L-3)
+      if (!/^[a-zA-Z0-9_]+$/.test(username) || username.length < 3 || username.length > 20) {
+        return NextResponse.json(
+          { success: false, message: "Username must be 3-20 characters and can only contain letters, numbers, and underscores." },
+          { status: 400 }
+        );
       }
       
       const currentUser = await prisma.user.findUnique({
         where: { id: session.user.id },
-        // @ts-ignore: Bypass TS error until Prisma regenerate works
         select: { username: true, lastUsernameChangeAt: true },
       });
 
       if (currentUser?.username !== username) {
         // Enforce 14-day restriction
-        // @ts-ignore
         if (currentUser?.lastUsernameChangeAt) {
-          // @ts-ignore
           const daysSinceLastChange = (Date.now() - currentUser.lastUsernameChangeAt.getTime()) / (1000 * 60 * 60 * 24);
           if (daysSinceLastChange < 14) {
             return NextResponse.json({ 
@@ -68,7 +89,7 @@ export async function POST(req: Request) {
           return NextResponse.json({ success: false, message: "Username is already taken" }, { status: 409 });
         }
 
-        dataToUpdate.username = username;
+        dataToUpdate.username = sanitizeInput(username, 20);
         dataToUpdate.lastUsernameChangeAt = new Date();
       }
     }

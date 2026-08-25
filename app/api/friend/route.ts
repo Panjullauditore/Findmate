@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { pusherServer } from "@/lib/pusher-server";
+import { rateLimit } from "@/lib/rate-limit";
 
 // Send a friend request
 export async function POST(req: Request) {
@@ -11,12 +12,29 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
     }
 
+    // Rate limit: 20 friend requests per user per 5 minutes
+    const { success: allowed } = rateLimit(`friend:${session.user.id}`, 20, 60_000 * 5);
+    if (!allowed) {
+      return NextResponse.json(
+        { success: false, message: "Too many requests. Please slow down." },
+        { status: 429 }
+      );
+    }
+
     const { receiverId } = await req.json();
-    if (!receiverId) {
+    if (!receiverId || typeof receiverId !== "string") {
       return NextResponse.json({ success: false, message: "receiverId is required" }, { status: 400 });
     }
 
     const senderId = session.user.id as string;
+
+    // H-8: Prevent self-friend-request
+    if (senderId === receiverId) {
+      return NextResponse.json(
+        { success: false, message: "You cannot send a friend request to yourself" },
+        { status: 400 }
+      );
+    }
 
     // Check existing
     const existing = await prisma.friendRequest.findFirst({

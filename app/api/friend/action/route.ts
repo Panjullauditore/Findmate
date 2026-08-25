@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { pusherServer } from "@/lib/pusher-server";
+import { friendActionSchema, getFirstZodError } from "@/lib/validation";
 
 // Accept or reject a friend request
 export async function POST(req: Request) {
@@ -11,12 +12,18 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
     }
 
-    const { requestId, action } = await req.json(); // action = "ACCEPTED" | "REJECTED"
+    const body = await req.json();
 
-    if (!requestId || !action) {
-      return NextResponse.json({ success: false, message: "Missing required fields" }, { status: 400 });
+    // C-5: Validate action enum with Zod
+    const parsed = friendActionSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { success: false, message: getFirstZodError(parsed.error) },
+        { status: 400 }
+      );
     }
 
+    const { requestId, action } = parsed.data;
     const receiverId = session.user.id as string;
 
     const request = await prisma.friendRequest.findUnique({
@@ -41,10 +48,14 @@ export async function POST(req: Request) {
 
     // Notify sender based on action
     if (action === "ACCEPTED") {
-      await pusherServer.trigger(`user-${request.senderId}`, "new-notification", {
-        type: "FRIEND_ACCEPTED",
-        message: `${session.user.username} accepted your friend request!`,
-      });
+      try {
+        await pusherServer.trigger(`user-${request.senderId}`, "new-notification", {
+          type: "FRIEND_ACCEPTED",
+          message: `${session.user.username} accepted your friend request!`,
+        });
+      } catch (err) {
+        console.error("Failed to send friend accepted notification:", err);
+      }
     }
 
     return NextResponse.json({ success: true, data: updated });

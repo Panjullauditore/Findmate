@@ -3,40 +3,59 @@ import bcrypt from "bcryptjs";
 import crypto from "crypto";
 import prisma from "@/lib/prisma";
 import { sendVerificationEmail } from "@/lib/mail";
+import { registerSchema, getFirstZodError } from "@/lib/validation";
+import { rateLimit, getClientIp } from "@/lib/rate-limit";
+import { sanitizeInput } from "@/lib/sanitize";
 
 export async function POST(req: Request) {
   try {
-    const { username, email, password } = await req.json();
-
-    if (!username || !email || !password) {
+    // Rate limit: 5 registrations per IP per 15 minutes
+    const ip = getClientIp(req);
+    const { success: allowed } = rateLimit(`register:${ip}`, 5, 60_000 * 15);
+    if (!allowed) {
       return NextResponse.json(
-        { message: "Missing required fields" },
+        { message: "Too many requests. Please try again later." },
+        { status: 429 }
+      );
+    }
+
+    const body = await req.json();
+
+    // Server-side validation with Zod
+    const parsed = registerSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { message: getFirstZodError(parsed.error) },
         { status: 400 }
       );
     }
 
+    const { username, email, password } = parsed.data;
+    const sanitizedUsername = sanitizeInput(username, 20);
+
     // Check if user exists
     const existingUser = await prisma.user.findFirst({
       where: {
-        OR: [{ email }, { username }],
+        OR: [{ email }, { username: sanitizedUsername }],
       },
     });
 
     if (existingUser) {
+      // Generic message to prevent user enumeration (H-2)
       return NextResponse.json(
-        { message: "User with this email or username already exists" },
+        { message: "If this email/username is available, you will receive a verification email." },
         { status: 409 }
       );
     }
 
-    const hashedPassword = await bcrypt.hash(password, 10);
+    const hashedPassword = await bcrypt.hash(password, 12);
 
     const user = await prisma.user.create({
       data: {
         email,
-        username,
+        username: sanitizedUsername,
         password: hashedPassword,
-        fullName: username,
+        fullName: sanitizedUsername,
       },
     });
 
@@ -55,7 +74,8 @@ export async function POST(req: Request) {
       if (process.env.EMAIL_USER && process.env.EMAIL_PASS) {
         await sendVerificationEmail(email, token);
       } else {
-        console.warn("EMAIL_USER or EMAIL_PASS not set! Skipping actual email send. Token:", token);
+        // M-4: Do not log the token to prevent leakage in production logs
+        console.warn("EMAIL_USER or EMAIL_PASS not set! Skipping actual email send.");
       }
     } catch (mailError) {
       console.error("Failed to send verification email:", mailError);

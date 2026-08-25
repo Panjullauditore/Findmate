@@ -7,7 +7,7 @@ async function main() {
   console.log('Seeding database...')
 
   // 1. Create Admin User
-  const adminPassword = await bcrypt.hash('admin123', 10)
+  const adminPassword = await bcrypt.hash(process.env.ADMIN_SEED_PASSWORD || 'admin123', 12)
   const admin = await prisma.user.upsert({
     where: { email: 'admin@findmate.com' },
     update: {

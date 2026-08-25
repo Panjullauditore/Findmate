@@ -11,28 +11,41 @@ export async function GET() {
 
     const adminId = session.user.id as string;
 
-    // Fetch all unique users who have sent a message to or received a message from the admin
-    const messages = await prisma.message.findMany({
-      where: {
-        OR: [{ senderId: adminId }, { receiverId: adminId }],
-      },
-      include: {
-        sender: { select: { id: true, username: true, image: true, isOnline: true, role: true } },
-        receiver: { select: { id: true, username: true, image: true, isOnline: true, role: true } },
-      },
-      orderBy: { createdAt: 'desc' }
+    // H-6: Use distinct query instead of fetching ALL messages then deduplicating in memory.
+    // First, get unique user IDs that have exchanged messages with the admin.
+    const sentToAdmin = await prisma.message.findMany({
+      where: { receiverId: adminId },
+      select: { senderId: true },
+      distinct: ['senderId'],
+      orderBy: { createdAt: 'desc' },
     });
 
-    // Extract unique users
-    const userMap = new Map();
-    for (const msg of messages) {
-      const otherUser = msg.senderId === adminId ? msg.receiver : msg.sender;
-      if (!userMap.has(otherUser.id)) {
-        userMap.set(otherUser.id, otherUser);
-      }
+    const receivedFromAdmin = await prisma.message.findMany({
+      where: { senderId: adminId },
+      select: { receiverId: true },
+      distinct: ['receiverId'],
+      orderBy: { createdAt: 'desc' },
+    });
+
+    // Merge unique user IDs
+    const userIdSet = new Set<string>();
+    for (const msg of sentToAdmin) userIdSet.add(msg.senderId);
+    for (const msg of receivedFromAdmin) userIdSet.add(msg.receiverId);
+
+    // Remove the admin's own ID
+    userIdSet.delete(adminId);
+
+    if (userIdSet.size === 0) {
+      return NextResponse.json({ success: true, data: [] });
     }
 
-    return NextResponse.json({ success: true, data: Array.from(userMap.values()) });
+    // Fetch user details in a single query
+    const users = await prisma.user.findMany({
+      where: { id: { in: Array.from(userIdSet) } },
+      select: { id: true, username: true, image: true, isOnline: true, role: true },
+    });
+
+    return NextResponse.json({ success: true, data: users });
   } catch (error) {
     console.error("Fetching admin inbox users error:", error);
     return NextResponse.json({ success: false, message: "Internal server error" }, { status: 500 });

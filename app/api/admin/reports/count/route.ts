@@ -4,7 +4,9 @@ import prisma from "@/lib/prisma";
 
 export async function GET() {
   const session = await auth();
-  if (!session || session.user.role !== "ADMIN") return new Response("Unauthorized", { status: 401 });
+  if (!session || session.user.role !== "ADMIN") {
+    return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
+  }
 
   try {
     const count = await prisma.report.count({

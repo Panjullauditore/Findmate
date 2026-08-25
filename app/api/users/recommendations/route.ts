@@ -28,6 +28,7 @@ export async function GET() {
           },
         },
         orderBy: { totalRating: "desc" },
+        take: 20,
       });
 
       return NextResponse.json({
@@ -65,6 +66,7 @@ export async function GET() {
           },
         },
         orderBy: { totalRating: "desc" },
+        take: 20,
       });
 
       return NextResponse.json({
@@ -103,6 +105,7 @@ export async function GET() {
         },
       },
       orderBy: [{ totalRating: "desc" }, { lastSeen: "desc" }],
+      take: 50,
     });
 
     // Sort: prioritize users who share the main game

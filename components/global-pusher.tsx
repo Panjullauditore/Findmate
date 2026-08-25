@@ -104,6 +104,7 @@ export function GlobalPusher() {
 
     return () => {
       channel.unbind("new-notification", handleNotification);
+      pusherClient.unsubscribe(channelName);
     };
   }, [session?.user?.id, router]);
 

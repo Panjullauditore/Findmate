@@ -2,6 +2,9 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { pusherServer } from "@/lib/pusher-server";
+import { chatMessageSchema, getFirstZodError } from "@/lib/validation";
+import { sanitizeInput } from "@/lib/sanitize";
+import { rateLimit } from "@/lib/rate-limit";
 
 // Send a new message
 export async function POST(req: Request) {
@@ -11,12 +14,33 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
     }
 
-    const { receiverId, content } = await req.json();
-    if (!receiverId || !content) {
-      return NextResponse.json({ success: false, message: "Missing required fields" }, { status: 400 });
+    // Rate limit: 30 messages per user per minute
+    const { success: allowed } = rateLimit(`chat:${session.user.id}`, 30, 60_000);
+    if (!allowed) {
+      return NextResponse.json(
+        { success: false, message: "You are sending messages too fast. Please slow down." },
+        { status: 429 }
+      );
     }
 
+    const body = await req.json();
+
+    // Validate with Zod schema
+    const parsed = chatMessageSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { success: false, message: getFirstZodError(parsed.error) },
+        { status: 400 }
+      );
+    }
+
+    const { receiverId } = parsed.data;
+    const content = sanitizeInput(parsed.data.content, 4000);
     const senderId = session.user.id as string;
+
+    if (!content) {
+      return NextResponse.json({ success: false, message: "Message cannot be empty" }, { status: 400 });
+    }
 
     // Verify friendship status or if either user is an admin
     const sender = await prisma.user.findUnique({
