@@ -6,10 +6,12 @@ import { Eye, EyeOff } from "lucide-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -20,15 +22,15 @@ import { signIn } from "next-auth/react";
 
 const formSchema = z.object({
   username: z.string()
-    .min(3, "Username must be at least 3 characters")
-    .max(20, "Username must be at most 20 characters")
-    .regex(/^[a-zA-Z0-9_]+$/, "Username can only contain letters, numbers, and underscores"),
-  email: z.string().email("Invalid email address"),
+    .min(3, "Username minimal 3 karakter")
+    .max(20, "Username maksimal 20 karakter")
+    .regex(/^[a-zA-Z0-9_]+$/, "Username hanya boleh huruf, angka, dan underscore (_)"),
+  email: z.string().email("Format email tidak valid (contoh: user@example.com)"),
   password: z.string()
-    .min(8, "Password must be at least 8 characters")
-    .regex(/[A-Z]/, "Must contain at least one uppercase letter")
-    .regex(/[a-z]/, "Must contain at least one lowercase letter")
-    .regex(/[0-9]/, "Must contain at least one number"),
+    .min(8, "Minimal 8 karakter, kombinasi huruf besar (A-Z), huruf kecil (a-z), dan angka (0-9).")
+    .regex(/[A-Z]/, "Minimal 8 karakter, kombinasi huruf besar (A-Z), huruf kecil (a-z), dan angka (0-9).")
+    .regex(/[a-z]/, "Minimal 8 karakter, kombinasi huruf besar (A-Z), huruf kecil (a-z), dan angka (0-9).")
+    .regex(/[0-9]/, "Minimal 8 karakter, kombinasi huruf besar (A-Z), huruf kecil (a-z), dan angka (0-9)."),
 });
 
 export function RegisterForm() {
@@ -57,17 +59,26 @@ export function RegisterForm() {
         body: JSON.stringify(values),
       });
 
+      const data = await resp.json();
+
       if (!resp.ok) {
-        const data = await resp.json();
-        throw new Error(data.message || "Failed to register");
+        throw new Error(data.message || "Gagal membuat akun");
       }
 
-      // Instead of auto-login, show success verification message
       setSuccessMode(true);
     } catch (err: any) {
-      setError(err.message || "An unexpected error occurred");
+      const msg = err.message || "An unexpected error occurred";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setLoading(false);
+    }
+  }
+
+  function onError(errors: any) {
+    const firstErrorKey = Object.keys(errors)[0];
+    if (firstErrorKey && errors[firstErrorKey]?.message) {
+      toast.error(errors[firstErrorKey].message);
     }
   }
 
@@ -79,12 +90,12 @@ export function RegisterForm() {
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
           </svg>
         </div>
-        <h3 className="text-xl font-bold">Check your email</h3>
+        <h3 className="text-xl font-bold">Cek Email Anda</h3>
         <p className="text-sm text-muted-foreground max-w-sm">
-          We've sent a verification link to your email address. Please click the link to activate your account before logging in.
+          Kami telah mengirimkan link verifikasi ke email Anda. Silakan klik link tersebut untuk mengaktifkan akun Anda sebelum login.
         </p>
         <Button className="mt-4 w-full" onClick={() => router.push("/login")}>
-          Go to Login Page
+          Ke Halaman Login
         </Button>
       </div>
     );
@@ -93,12 +104,12 @@ export function RegisterForm() {
   return (
     <div className="space-y-4">
       {error && (
-        <div className="p-3 text-sm text-white bg-destructive rounded-md">
+        <div className="p-3 text-sm text-white bg-destructive rounded-md font-medium">
           {error}
         </div>
       )}
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+        <form onSubmit={form.handleSubmit(onSubmit, onError)} className="space-y-4">
           <FormField
             control={form.control}
             name="username"
@@ -158,7 +169,7 @@ export function RegisterForm() {
             )}
           />
           <Button type="submit" className="w-full" disabled={loading}>
-            {loading ? "Creating account..." : "Sign Up"}
+            {loading ? "Membuat akun..." : "Sign Up"}
           </Button>
         </form>
       </Form>
@@ -168,7 +179,7 @@ export function RegisterForm() {
         </div>
         <div className="relative flex justify-center text-xs uppercase">
           <span className="bg-background px-2 text-muted-foreground">
-            Or continue with
+            Atau daftar dengan
           </span>
         </div>
       </div>
@@ -178,7 +189,7 @@ export function RegisterForm() {
         onClick={() => signIn("google", { callbackUrl: "/dashboard" })}
         disabled={loading}
       >
-        Sign up with Google
+        Sign up dengan Google
       </Button>
     </div>
   );

@@ -7,6 +7,7 @@ import { Eye, EyeOff } from "lucide-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -19,8 +20,8 @@ import {
 import { Input } from "@/components/ui/input";
 
 const formSchema = z.object({
-  email: z.string().email("Invalid email address"),
-  password: z.string().min(8, "Password must be at least 8 characters"),
+  email: z.string().email("Format email tidak valid"),
+  password: z.string().min(8, "Password minimal 8 karakter"),
 });
 
 export function LoginForm() {
@@ -50,31 +51,42 @@ export function LoginForm() {
       });
 
       if (res?.error) {
+        let errText = res.error;
         if (res.error === "CredentialsSignin" || res.error === "Configuration") {
-          setError("Invalid email/password, or your email is not verified yet.");
-        } else {
-          setError(res.error);
+          errText = "Email/password salah, atau akun Anda belum diverifikasi.";
         }
+        setError(errText);
+        toast.error(errText);
       } else {
+        toast.success("Berhasil masuk!");
         router.push("/dashboard");
         router.refresh();
       }
     } catch (err) {
-      setError("An unexpected error occurred");
+      const msg = "Terjadi kesalahan yang tidak terduga";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setLoading(false);
+    }
+  }
+
+  function onError(errors: any) {
+    const firstErrorKey = Object.keys(errors)[0];
+    if (firstErrorKey && errors[firstErrorKey]?.message) {
+      toast.error(errors[firstErrorKey].message);
     }
   }
 
   return (
     <div className="space-y-4">
       {error && (
-        <div className="p-3 text-sm text-white bg-destructive rounded-md">
+        <div className="p-3 text-sm text-white bg-destructive rounded-md font-medium">
           {error}
         </div>
       )}
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+        <form onSubmit={form.handleSubmit(onSubmit, onError)} className="space-y-4">
           <FormField
             control={form.control}
             name="email"
