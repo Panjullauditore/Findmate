@@ -2,7 +2,7 @@
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Switch } from "@/components/ui/switch";
+import { Switch } from "./ui/switch";
 import { Wrench, AlertTriangle, CheckCircle2, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -90,7 +90,7 @@ export function AdminMaintenanceCard() {
             <Switch
               checked={isMaintenance}
               disabled={isLoading || mutation.isPending}
-              onCheckedChange={(checked) => mutation.mutate(checked)}
+              onCheckedChange={(checked: boolean) => mutation.mutate(checked)}
               aria-label="Toggle system maintenance mode"
             />
           </div>
