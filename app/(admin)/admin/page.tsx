@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Users, Gamepad2, ShieldAlert, Activity, Globe, Star, ShieldBan } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
+import { AdminMaintenanceCard } from "@/components/admin-maintenance-card";
 
 interface AdminStats {
   stats: {
@@ -63,6 +64,8 @@ export default function AdminDashboardPage() {
           <span className="text-muted-foreground font-medium">Command Center Active</span>
         </div>
       </div>
+
+      <AdminMaintenanceCard />
 
       <div className="grid gap-4 grid-cols-2 sm:grid-cols-3 lg:grid-cols-6">
         {/* Card 1: Users */}

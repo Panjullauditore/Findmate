@@ -8,6 +8,7 @@ import { GlobalPusher } from "@/components/global-pusher";
 const outfit = Outfit({ subsets: ["latin"] });
 
 import { auth } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 import { MaintenanceProvider } from "@/components/maintenance-provider";
 
 export const metadata: Metadata = {
@@ -24,8 +25,21 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const session = await auth();
-  const isMaintenance = process.env.NEXT_PUBLIC_MAINTENANCE_MODE === "true";
+  
+  let isMaintenance = process.env.NEXT_PUBLIC_MAINTENANCE_MODE === "true";
+  try {
+    const setting = await prisma.systemSetting.findUnique({
+      where: { key: "maintenance_mode" },
+    });
+    if (setting) {
+      isMaintenance = setting.value === "true";
+    }
+  } catch (err) {
+    console.error("Failed to fetch maintenance setting from DB:", err);
+  }
+
   const isAdmin = session?.user?.role === "ADMIN";
+
 
   return (
     <html
