@@ -65,7 +65,9 @@ export default function AdminDashboardPage() {
         </div>
       </div>
 
+      {/* Temporarily hidden for thesis defense presentation. Un-comment after sidang skripsi:
       <AdminMaintenanceCard />
+      */}
 
       <div className="grid gap-4 grid-cols-2 sm:grid-cols-3 lg:grid-cols-6">
         {/* Card 1: Users */}
