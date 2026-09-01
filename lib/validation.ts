@@ -29,6 +29,16 @@ export const registerSchema = z.object({
   password: passwordSchema,
 });
 
+export const forgotPasswordSchema = z.object({
+  email: z.string().email("Format email tidak valid"),
+});
+
+export const resetPasswordSchema = z.object({
+  token: z.string().min(1, "Token tidak valid"),
+  password: passwordSchema,
+});
+
+
 // ─── Chat ────────────────────────────────────────────
 
 export const chatMessageSchema = z.object({

@@ -41,3 +41,46 @@ export const sendVerificationEmail = async (email: string, token: string) => {
     throw new Error("Could not send verification email");
   }
 };
+
+export const sendPasswordResetEmail = async (email: string, token: string) => {
+  try {
+    const transporter = nodemailer.createTransport({
+      service: "gmail",
+      auth: {
+        user: process.env.EMAIL_USER,
+        pass: process.env.EMAIL_PASS,
+      },
+    });
+
+    const resetUrl = `${process.env.NEXT_PUBLIC_APP_URL || process.env.NEXTAUTH_URL || "http://localhost:3000"}/reset-password?token=${token}`;
+
+    const mailOptions = {
+      from: `"FindMate Support" <${process.env.EMAIL_USER}>`,
+      to: email,
+      subject: "Reset Password Account FindMate Anda",
+      html: `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #333; background-color: #f9f9f9; padding: 24px; border-radius: 8px;">
+          <h2 style="color: #6d28d9; text-align: center;">Reset Password FindMate 🎮</h2>
+          <p style="font-size: 16px;">Halo,</p>
+          <p style="font-size: 16px;">Kami menerima permintaan untuk mereset password akun FindMate Anda. Klik tombol di bawah ini untuk membuat password baru:</p>
+          
+          <div style="text-align: center; margin: 32px 0;">
+            <a href="${resetUrl}" style="background-color: #6d28d9; color: white; padding: 14px 28px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 16px; display: inline-block;">
+              Reset Password
+            </a>
+          </div>
+          
+          <p style="font-size: 14px; color: #666; text-align: center;">Atau salin dan tempel link berikut ke browser Anda:<br/> <a href="${resetUrl}" style="color: #6d28d9;">${resetUrl}</a></p>
+          
+          <p style="font-size: 14px; color: #888; text-align: center; margin-top: 40px;">Link ini berlaku selama 1 jam. Jika Anda tidak melakukan permintaan ini, silakan abaikan email ini.</p>
+        </div>
+      `,
+    };
+
+    await transporter.sendMail(mailOptions);
+  } catch (error) {
+    console.error("Error sending password reset email:", error);
+    throw new Error("Could not send password reset email");
+  }
+};
+
