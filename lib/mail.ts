@@ -2,18 +2,30 @@ import nodemailer from "nodemailer";
 
 export const sendVerificationEmail = async (email: string, token: string) => {
   try {
-    const transporter = nodemailer.createTransport({
-      service: "gmail",
-      auth: {
-        user: process.env.EMAIL_USER,    // Must be set in .env
-        pass: process.env.EMAIL_PASS,    // Must be set in .env (App Password, not normal password)
-      },
-    });
+    const transporter = nodemailer.createTransport(
+      process.env.EMAIL_SERVER_HOST
+        ? {
+            host: process.env.EMAIL_SERVER_HOST,
+            port: Number(process.env.EMAIL_SERVER_PORT || 465),
+            secure: process.env.EMAIL_SERVER_SECURE !== "false",
+            auth: {
+              user: process.env.EMAIL_USER,
+              pass: process.env.EMAIL_PASS,
+            },
+          }
+        : {
+            service: "gmail",
+            auth: {
+              user: process.env.EMAIL_USER,
+              pass: process.env.EMAIL_PASS,
+            },
+          }
+    );
 
     const verifyUrl = `${process.env.NEXT_PUBLIC_APP_URL || process.env.NEXTAUTH_URL || "http://localhost:3000"}/verify-email?token=${token}`;
 
     const mailOptions = {
-      from: `"FindMate Community" <${process.env.EMAIL_USER}>`,
+      from: process.env.EMAIL_FROM || `"FindMate Community" <${process.env.EMAIL_USER}>`,
       to: email,
       subject: "Verify Your FindMate Account",
       html: `
@@ -44,18 +56,30 @@ export const sendVerificationEmail = async (email: string, token: string) => {
 
 export const sendPasswordResetEmail = async (email: string, token: string) => {
   try {
-    const transporter = nodemailer.createTransport({
-      service: "gmail",
-      auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS,
-      },
-    });
+    const transporter = nodemailer.createTransport(
+      process.env.EMAIL_SERVER_HOST
+        ? {
+            host: process.env.EMAIL_SERVER_HOST,
+            port: Number(process.env.EMAIL_SERVER_PORT || 465),
+            secure: process.env.EMAIL_SERVER_SECURE !== "false",
+            auth: {
+              user: process.env.EMAIL_USER,
+              pass: process.env.EMAIL_PASS,
+            },
+          }
+        : {
+            service: "gmail",
+            auth: {
+              user: process.env.EMAIL_USER,
+              pass: process.env.EMAIL_PASS,
+            },
+          }
+    );
 
     const resetUrl = `${process.env.NEXT_PUBLIC_APP_URL || process.env.NEXTAUTH_URL || "http://localhost:3000"}/reset-password?token=${token}`;
 
     const mailOptions = {
-      from: `"FindMate Support" <${process.env.EMAIL_USER}>`,
+      from: process.env.EMAIL_FROM || `"FindMate Support" <${process.env.EMAIL_USER}>`,
       to: email,
       subject: "Reset Password Account FindMate Anda",
       html: `
